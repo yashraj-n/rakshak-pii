@@ -33,11 +33,13 @@ export default function SettingsPage() {
   return (
     <div className="px-8 py-6 space-y-6 max-w-4xl w-full">
       {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-foreground">Settings</h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          Configure alerts, sensitivity, and enterprise preferences
-        </p>
+      <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-4 mb-8">
+        <div>
+          <h1 className="text-2xl font-bold text-foreground">Settings</h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            Configure alerts, sensitivity, and enterprise preferences
+          </p>
+        </div>
       </div>
 
       {/* Tabs */}
@@ -153,24 +155,39 @@ export default function SettingsPage() {
                 {[
                   {
                     value: "low",
-                    label: "Low",
-                    desc: "Only obvious PII",
+                    label: (
+                      <span className="flex items-center justify-center gap-2">
+                        <span className="material-symbols-outlined text-[18px]">gpp_good</span>
+                        Conservative (Low)
+                      </span>
+                    ),
+                    desc: "Flags only highly obvious PII markers (e.g. standard SSN formats). Minimal false positives.",
                     activeClass: "border-blue-500 bg-blue-500/10",
                     hoverClass: "hover:border-blue-500/50 hover:bg-blue-500/5",
                     textClass: "text-blue-500",
                   },
                   {
                     value: "medium",
-                    label: "Medium",
-                    desc: "Balanced detection",
+                    label: (
+                      <span className="flex items-center justify-center gap-2">
+                        <span className="material-symbols-outlined text-[18px]">gpp_maybe</span>
+                        Balanced (Medium)
+                      </span>
+                    ),
+                    desc: "Standard detection. Analyzes contextual clues to catch typical data leakage attempts.",
                     activeClass: "border-orange-500 bg-orange-500/10",
                     hoverClass: "hover:border-orange-500/50 hover:bg-orange-500/5",
                     textClass: "text-orange-500",
                   },
                   {
                     value: "high",
-                    label: "High",
-                    desc: "Aggressive scanning",
+                    label: (
+                      <span className="flex items-center justify-center gap-2">
+                        <span className="material-symbols-outlined text-[18px]">gpp_bad</span>
+                        Aggressive (High)
+                      </span>
+                    ),
+                    desc: "Deep inspection. Flags edge cases, near-matches, and obfuscated text. Highest false positive rate.",
                     activeClass: "border-red-500 bg-red-500/10",
                     hoverClass: "hover:border-red-500/50 hover:bg-red-500/5",
                     textClass: "text-red-500",

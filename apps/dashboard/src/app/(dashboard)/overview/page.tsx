@@ -9,18 +9,18 @@ function AnimatedCounter({ end, duration = 1500 }: { end: number, duration?: num
   useEffect(() => {
     let startTime: number | null = null;
     let animationFrame: number;
-    
+
     const animate = (timestamp: number) => {
       if (!startTime) startTime = timestamp;
       const progress = Math.min((timestamp - startTime) / duration, 1);
       const easeOutExpo = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
       setCount(Math.floor(end * easeOutExpo));
-      
+
       if (progress < 1) {
         animationFrame = requestAnimationFrame(animate);
       }
     };
-    
+
     animationFrame = requestAnimationFrame(animate);
     return () => cancelAnimationFrame(animationFrame);
   }, [end, duration]);
@@ -44,30 +44,22 @@ export default function OverviewPage() {
   const firstName = user?.fullName.split(' ')[0] ?? 'there';
 
   return (
-    <section className="px-8 py-6 w-full space-y-8">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <section className="px-8 py-6 w-full max-w-7xl mx-auto space-y-8">
+      <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-4 mb-8">
         <div>
-          <h2 className="text-3xl font-extrabold tracking-tight text-on-surface">
-            {getGreeting()}, {firstName} 👋
-          </h2>
-          <p className="text-on-surface-variant mt-1">Here is what's happening with your workforce today.</p>
-        </div>
-        <div className="flex gap-3">
-          <button className="bg-surface-container-high text-primary px-4 py-2 rounded-lg text-sm font-medium hover:bg-surface-variant transition-colors flex items-center gap-2">
-            <span className="material-symbols-outlined text-sm">download</span>
-            Export Data
-          </button>
-          <button className="bg-gradient-to-br from-primary to-primary-container text-on-primary-fixed px-4 py-2 rounded-lg text-sm font-bold hover:shadow-[0_0_20px_rgba(112,115,255,0.3)] transition-all flex items-center gap-2">
-            <span className="material-symbols-outlined text-sm">person_add</span>
-            Add Employee
-          </button>
+          <h1 className="text-2xl font-bold text-foreground">
+            {getGreeting()}, {firstName}
+          </h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            Here is what's happening with your workforce today.
+          </p>
         </div>
       </div>
 
       {/* KPI Cards Bento Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Total Employees */}
-        <div className="bg-surface-container-high p-6 rounded-xl border border-outline-variant/10 group hover:border-primary/20 transition-all">
+        <div className="bg-surface-container p-6 rounded-xl border border-outline-variant/10 group hover:border-primary/20 transition-all">
           <div className="flex justify-between items-start mb-4">
             <div className="p-2 rounded-lg bg-primary/10 text-primary">
               <span className="material-symbols-outlined">groups</span>
@@ -82,7 +74,7 @@ export default function OverviewPage() {
         </div>
 
         {/* Active Employees */}
-        <div className="bg-surface-container-high p-6 rounded-xl border border-outline-variant/10 group hover:border-primary/20 transition-all">
+        <div className="bg-surface-container p-6 rounded-xl border border-outline-variant/10 group hover:border-primary/20 transition-all">
           <div className="flex justify-between items-start mb-4">
             <div className="p-2 rounded-lg bg-tertiary/10 text-tertiary">
               <span className="material-symbols-outlined">bolt</span>
@@ -98,7 +90,7 @@ export default function OverviewPage() {
         </div>
 
         {/* New Joiners */}
-        <div className="bg-surface-container-high p-6 rounded-xl border border-outline-variant/10 group hover:border-primary/20 transition-all">
+        <div className="bg-surface-container p-6 rounded-xl border border-outline-variant/10 group hover:border-primary/20 transition-all">
           <div className="flex justify-between items-start mb-4">
             <div className="p-2 rounded-lg bg-secondary/10 text-secondary">
               <span className="material-symbols-outlined">person_add</span>
@@ -211,55 +203,45 @@ export default function OverviewPage() {
         </div>
 
         {/* Workforce Insights (Small Section) */}
+        {/* Workforce Insights (New Activity Distribution) */}
         <div className="lg:col-span-4 space-y-6">
-          <div className="bg-surface-container-high p-6 rounded-xl border border-outline-variant/10">
-            <h4 className="text-md font-bold mb-4 text-on-surface">Department Distro</h4>
-            <div className="space-y-4">
-              <div>
-                <div className="flex justify-between text-xs mb-1.5">
-                  <span className="text-on-surface-variant">Engineering</span>
-                  <span className="text-on-surface font-bold">42%</span>
-                </div>
-                <div className="w-full bg-surface-container-lowest h-1 rounded-full">
-                  <div className="bg-primary h-full w-[42%] rounded-full"></div>
-                </div>
-              </div>
-              <div>
-                <div className="flex justify-between text-xs mb-1.5">
-                  <span className="text-on-surface-variant">Product &amp; Design</span>
-                  <span className="text-on-surface font-bold">28%</span>
-                </div>
-                <div className="w-full bg-surface-container-lowest h-1 rounded-full">
-                  <div className="bg-tertiary h-full w-[28%] rounded-full"></div>
-                </div>
-              </div>
-              <div>
-                <div className="flex justify-between text-xs mb-1.5">
-                  <span className="text-on-surface-variant">Operations</span>
-                  <span className="text-on-surface font-bold">30%</span>
-                </div>
-                <div className="w-full bg-surface-container-lowest h-1 rounded-full">
-                  <div className="bg-secondary h-full w-[30%] rounded-full"></div>
-                </div>
-              </div>
+          <div className="bg-surface-container p-6 rounded-xl border border-outline-variant/10">
+            <h4 className="text-md font-bold mb-4 text-on-surface">Activity Distribution</h4>
+            <div className="w-full flex h-3 rounded-full overflow-hidden mb-4 box-border border-outline-variant/10">
+              <div className="bg-primary hover:opacity-80 transition-opacity w-[45%]" title="Login 45%"></div>
+              <div className="bg-primary-container hover:opacity-80 transition-opacity w-[25%]" title="Edit 25%"></div>
+              <div className="bg-secondary hover:opacity-80 transition-opacity w-[20%]" title="Create 20%"></div>
+              <div className="bg-error/70 hover:opacity-80 transition-opacity w-[10%]" title="Delete 10%"></div>
             </div>
-          </div>
-
-          <div className="bg-primary-container/20 p-6 rounded-xl border border-primary/10 relative overflow-hidden group">
-            <div className="relative z-10">
-              <h4 className="text-md font-bold text-primary">Upgrade Plan</h4>
-              <p className="text-xs text-on-primary-container mt-2 leading-relaxed">
-                Unlock advanced analytics and payroll integration for your team.
-              </p>
-              <button className="mt-4 text-xs font-bold text-on-surface bg-surface-container-highest px-3 py-1.5 rounded flex items-center gap-1 group-hover:bg-primary group-hover:text-on-primary-fixed transition-colors">
-                Explore Pro
-                <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
-              </button>
-            </div>
-            <div className="absolute -right-4 -bottom-4 opacity-10 rotate-12 scale-150 transition-transform group-hover:rotate-0">
-              <span className="material-symbols-outlined text-8xl" style={{ fontSize: "120px" }}>
-                rocket_launch
-              </span>
+            <div className="grid grid-cols-2 gap-y-3 gap-x-4 text-sm mt-6">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-primary"></span>
+                  <span className="text-on-surface-variant">Login</span>
+                </div>
+                <span className="font-bold text-on-surface">45%</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-primary-container"></span>
+                  <span className="text-on-surface-variant">Edit</span>
+                </div>
+                <span className="font-bold text-on-surface">25%</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-secondary"></span>
+                  <span className="text-on-surface-variant">Create</span>
+                </div>
+                <span className="font-bold text-on-surface">20%</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-error/70"></span>
+                  <span className="text-on-surface-variant">Delete</span>
+                </div>
+                <span className="font-bold text-on-surface">10%</span>
+              </div>
             </div>
           </div>
         </div>
