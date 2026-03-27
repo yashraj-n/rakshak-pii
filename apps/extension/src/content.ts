@@ -47,6 +47,13 @@ function filterNewEntities(entities: InferenceResponseEntity[]): InferenceRespon
   return entities.filter((e) => !dismissedKeys.has(entityKey(e)));
 }
 
+function incrementTelemetry(key: string) {
+  chrome.storage.local.get([key], (data) => {
+    const current = typeof data[key] === "number" ? data[key] : 0;
+    chrome.storage.local.set({ [key]: current + 1 });
+  });
+}
+
 function dismissEntities(entities: InferenceResponseEntity[]) {
   for (const e of entities) dismissedKeys.add(entityKey(e));
 }
@@ -75,9 +82,12 @@ const scheduleTypingRedaction = debounce(async () => {
   if (newEntities.length === 0) return;
   if (getEditedText(target) !== text) return;
 
+  incrementTelemetry("redactionsToday");
+
   const choice = await showRedactionPrompt(newEntities);
 
   if (choice !== "redact") {
+    incrementTelemetry("pasteBlocked");
     dismissEntities(newEntities);
     return;
   }
@@ -86,6 +96,7 @@ const scheduleTypingRedaction = debounce(async () => {
 
   applyingRedaction = true;
   try {
+    incrementTelemetry("typingBlocked");
     setEditedText(target, selectiveRedact(text, newEntities));
   } finally {
     applyingRedaction = false;
