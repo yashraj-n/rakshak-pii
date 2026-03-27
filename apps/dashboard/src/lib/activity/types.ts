@@ -11,6 +11,7 @@ export interface ActivityLog {
   detectionType: string[];
   probability: number;
   status: 'blocked' | 'allowed';
+  severity: 'HIGH' | 'MEDIUM' | 'LOW';
   createdAt: string;
   employee: ActivityLogEmployee | null;
 }

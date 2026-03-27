@@ -283,7 +283,7 @@ export default function ActivityPage() {
           ) : (
             filteredLogs.map((log) => {
               const isExpanded = expandedId === log.id;
-              const risk = computeRiskLevel(log.probability);
+              const risk = computeRiskLevel(log.detectionType);
               const riskColor = RISK_COLORS[risk];
               const name = log.employee?.name ?? 'Unknown';
 
