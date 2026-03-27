@@ -6,6 +6,8 @@
   ],
   "scripts": {
     "client": "cd apps/dashboard && bun dev",
-    "extension": "cd apps/extension && bun dev"
+    "extension": "cd apps/extension && bun dev",
+    "db:generate": "cd apps/dashboard && bun prisma generate",
+    "db:studio": "cd apps/dashboard && bun prisma studio"
   }
 }
