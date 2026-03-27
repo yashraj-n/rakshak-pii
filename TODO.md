@@ -1,15 +1,18 @@
-- global handler
-- enterprise panel
-- prompt to redact anyway
-
 # HIGH
 
-  - Efficiency over security?
-- model
+- model (almost)
+- Rehaul UI
+- Local end user: locally update stats
+- Enterprise: Make route for acitivty logs 
+  - database schema for activity logs
+  - Whenever button is pressed or clicked outside, log that activity
+  - For Enterprise send to dashboard
 
 # LOW
 
 - RAG + chatbot
+- Detect Source Code
+- EOD Summary email
 - Image
 
 
