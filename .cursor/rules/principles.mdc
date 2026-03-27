@@ -1,0 +1,15 @@
+---
+alwaysApply: true
+---
+
+# SOLID Principles
+
+Apply these principles to create robust, extensible code:
+
+- **Single Responsibility**: Each class/module should have one clear purpose
+- **Open/Closed**: Open for extension, closed for modification
+- **Liskov Substitution**: Subtypes must be substitutable for their base types
+- **Interface Segregation**: Don't force clients to depend on unused interfaces
+- **Dependency Inversion**: Depend on abstractions, not concrete implementations
+
+When creating services or classes, ensure each has a single, well-defined responsibility.

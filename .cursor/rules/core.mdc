@@ -1,0 +1,20 @@
+---
+alwaysApply: true
+---
+# Core Development Principles
+
+## DRY (Don't Repeat Yourself)
+- Avoid duplicate code
+- Refactor common logic into reusable functions/modules
+- Only abstract when you truly have repetition
+
+## KISS (Keep It Simple, Stupid)
+- Favor simple, straightforward solutions
+- Use descriptive variable names
+- Write clear control flow
+- Don't over-engineer
+
+## YAGNI (You Aren't Gonna Need It)
+- Implement features needed now
+- Avoid speculative future features
+- Build for today's requirements

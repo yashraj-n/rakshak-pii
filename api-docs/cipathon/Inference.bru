@@ -1,0 +1,24 @@
+meta {
+  name: Inference
+  type: http
+  seq: 1
+}
+
+post {
+  url: http://localhost:3000/api/inference
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "text":"My name is Bamboo Kumar. Call me at +91 9876543210. Send mail to bamboo.kumar@gmail.com please. I was born on 15/03/1990. My credit card number is 4532 1234 5678 9012. My bank account is 1234567890123456. My Aadhaar number is 2345 6789 0123. Driver license number DL-1420110012345. My PAN is ABCDE1234F. My insta username is bamboo_kumar99. My password is S3cur3P@ss!2024. I live at Dept of CSE, MIT, Kothrud, Pune, MH. I'm married to Mrs Bambi Kumar",
+    "action":"paste",
+    "url":"http://localhost:3000/"
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
