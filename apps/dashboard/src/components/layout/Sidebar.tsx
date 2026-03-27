@@ -59,20 +59,13 @@ export function Sidebar() {
         </nav>
 
         <div className="pt-6 border-t border-outline-variant/10 space-y-1">
-          <Link
-            href="/support"
-            className="flex items-center gap-3 px-3 py-2.5 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/50 transition-colors duration-200"
+          <button
+            onClick={() => { window.location.href = '/login'; }}
+            className="w-full flex items-center gap-3 px-3 py-2.5 text-on-surface-variant hover:text-error hover:bg-error/10 transition-colors duration-200 rounded-lg group"
           >
-            <span className="material-symbols-outlined">help_outline</span>
-            <span>Support</span>
-          </Link>
-          <Link
-            href="/account"
-            className="flex items-center gap-3 px-3 py-2.5 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/50 transition-colors duration-200"
-          >
-            <span className="material-symbols-outlined">manage_accounts</span>
-            <span>Account</span>
-          </Link>
+            <span className="material-symbols-outlined group-hover:text-error transition-colors">logout</span>
+            <span className="font-semibold group-hover:text-error transition-colors text-sm">Logout</span>
+          </button>
         </div>
       </aside>
 

@@ -79,14 +79,26 @@ export default function EmployeesPage() {
             Manage your team and their enterprise access codes
           </p>
         </div>
-        <MovingBorder
-          containerClassName="h-10"
-          className="bg-brand-950 text-brand-300 hover:text-white font-semibold gap-2"
-          onClick={() => setModalOpen(true)}
-        >
-          <UserPlus className="w-4 h-4" />
-          Add Employee
-        </MovingBorder>
+        <div className="flex gap-4 items-center">
+          <div className="relative group hidden sm:block">
+            <span className="absolute inset-y-0 left-3 flex items-center text-on-surface-variant">
+              <span className="material-symbols-outlined text-sm">search</span>
+            </span>
+            <input
+              className="bg-surface-container-low outline-none border border-outline-variant/10 rounded-lg pl-10 pr-4 py-1.5 h-10 text-sm w-64 focus:ring-2 focus:ring-primary/40 transition-all placeholder:text-on-surface-variant/50 text-on-surface"
+              placeholder="Search employees..."
+              type="text"
+            />
+          </div>
+          <MovingBorder
+            containerClassName="h-10"
+            className="bg-brand-950 text-brand-300 hover:text-white font-semibold gap-2"
+            onClick={() => setModalOpen(true)}
+          >
+            <UserPlus className="w-4 h-4" />
+            Add Employee
+          </MovingBorder>
+        </div>
       </div>
 
       {/* Table */}

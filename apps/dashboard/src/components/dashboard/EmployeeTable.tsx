@@ -55,10 +55,10 @@ function CopyButton({ text }: { text: string }) {
 
 export function EmployeeTable({ employees }: EmployeeTableProps) {
   return (
-    <div className="rounded-xl border border-border overflow-hidden">
-      <Table>
+    <div className="w-full">
+      <Table className="[&_tr]:border-b-outline-variant/5">
         <TableHeader>
-          <TableRow className="bg-muted/30 hover:bg-muted/30">
+          <TableRow className="bg-transparent hover:bg-transparent border-b-outline-variant/10">
             <TableHead className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
               Name
             </TableHead>
@@ -90,7 +90,7 @@ export function EmployeeTable({ employees }: EmployeeTableProps) {
             employees.map((emp) => (
               <TableRow
                 key={emp.id}
-                className="hover:bg-muted/20 transition-colors"
+                className="hover:bg-surface-container-low/50 transition-colors border-b-outline-variant/5"
               >
                 <TableCell>
                   <div className="flex items-center gap-3">
@@ -112,8 +112,8 @@ export function EmployeeTable({ employees }: EmployeeTableProps) {
                 </TableCell>
                 <TableCell>
                   <div className="flex items-center gap-1.5">
-                    <code className="text-xs bg-muted/50 px-2 py-1 rounded-md font-mono text-foreground">
-                      {emp.enterpriseCode}
+                    <code className="text-xs bg-surface-container px-2 py-1 rounded font-mono text-on-surface-variant">
+                      {emp.enterpriseCode.substring(0, 9)}****
                     </code>
                     <CopyButton text={emp.enterpriseCode} />
                   </div>
