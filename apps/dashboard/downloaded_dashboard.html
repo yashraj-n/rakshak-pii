@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Employee Management Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-error-container": "#ff97a3",
+              "on-secondary-container": "#b1c0d6",
+              "background": "#060e20",
+              "secondary-fixed-dim": "#c6d6ec",
+              "on-tertiary-fixed": "#000000",
+              "on-primary-fixed": "#000000",
+              "on-tertiary": "#000b83",
+              "surface-bright": "#182b52",
+              "primary-fixed": "#7073ff",
+              "on-error": "#490013",
+              "tertiary-fixed-dim": "#747fea",
+              "error-dim": "#c44b5f",
+              "inverse-on-surface": "#4d556b",
+              "outline": "#6475a1",
+              "surface-tint": "#c0c1ff",
+              "on-background": "#dee5ff",
+              "on-secondary-fixed-variant": "#4e5d6f",
+              "surface-container-lowest": "#000000",
+              "surface-container-highest": "#11244c",
+              "on-primary-fixed-variant": "#010028",
+              "tertiary-fixed": "#818cf8",
+              "on-primary-container": "#e2e0ff",
+              "surface": "#060e20",
+              "on-surface-variant": "#99aad9",
+              "secondary-container": "#2e3c4e",
+              "tertiary": "#919bff",
+              "on-secondary-fixed": "#324052",
+              "surface-variant": "#11244c",
+              "error": "#f97386",
+              "tertiary-container": "#818cf8",
+              "surface-dim": "#060e20",
+              "on-tertiary-fixed-variant": "#000979",
+              "tertiary-dim": "#8a95ff",
+              "primary-container": "#3c3dca",
+              "surface-container": "#0a1836",
+              "on-surface": "#dee5ff",
+              "on-secondary": "#334153",
+              "on-tertiary-container": "#00055a",
+              "on-primary": "#2724b8",
+              "primary": "#c0c1ff",
+              "surface-container-high": "#0f1e3f",
+              "surface-container-low": "#06122c",
+              "secondary-fixed": "#d4e4fa",
+              "primary-fixed-dim": "#6366f1",
+              "secondary": "#b9c8de",
+              "secondary-dim": "#abbad0",
+              "inverse-surface": "#faf8ff",
+              "outline-variant": "#364770",
+              "error-container": "#871c34",
+              "inverse-primary": "#494bd7",
+              "primary-dim": "#6063ee"
+            },
+            fontFamily: {
+              "headline": ["Inter"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            line-height: 1;
+        }
+        body {
+            background-color: #060e20;
+            color: #dee5ff;
+            font-family: 'Inter', sans-serif;
+        }
+        .glass-header {
+            background: rgba(6, 14, 32, 0.6);
+            backdrop-filter: blur(24px);
+        }
+        .status-glow {
+            box-shadow: inset 0 0 4px rgba(192, 193, 255, 0.2);
+        }
+    </style>
+</head>
+<body class="flex min-h-screen overflow-hidden">
+<!-- SideNavBar (JSON Driven) -->
+<aside class="hidden md:flex flex-col h-full py-6 px-4 bg-[#06122c] dark:bg-[#06122c] h-screen w-64 border-r-0 font-['Inter'] font-medium tracking-tight text-sm">
+<div class="mb-10 px-2 flex items-center gap-3">
+<div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-on-primary-container text-lg">corporate_fare</span>
+</div>
+<div>
+<h1 class="text-lg font-bold tracking-tighter text-[#dee5ff]">Enterprise OS</h1>
+<p class="text-[10px] text-on-surface-variant uppercase tracking-widest">Management Suite</p>
+</div>
+</div>
+<nav class="flex-1 space-y-1">
+<!-- Dashboard Active -->
+<a class="flex items-center gap-3 px-3 py-2.5 text-[#c0c1ff] bg-[#0f1e3f] rounded-lg transition-all scale-98 active:opacity-80" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span>Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 text-[#b9c8de] hover:text-[#dee5ff] hover:bg-[#0f1e3f]/50 transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="group">group</span>
+<span>Employees</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 text-[#b9c8de] hover:text-[#dee5ff] hover:bg-[#0f1e3f]/50 transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="history">history</span>
+<span>Activity</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 text-[#b9c8de] hover:text-[#dee5ff] hover:bg-[#0f1e3f]/50 transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span>Settings</span>
+</a>
+</nav>
+<div class="pt-6 border-t border-[#dee5ff]/10 space-y-1">
+<a class="flex items-center gap-3 px-3 py-2.5 text-[#b9c8de] hover:text-[#dee5ff] hover:bg-[#0f1e3f]/50 transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="help_outline">help_outline</span>
+<span>Support</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 text-[#b9c8de] hover:text-[#dee5ff] hover:bg-[#0f1e3f]/50 transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="manage_accounts">manage_accounts</span>
+<span>Account</span>
+</a>
+</div>
+</aside>
+<main class="flex-1 flex flex-col h-screen overflow-y-auto bg-surface">
+<!-- TopNavBar (JSON Driven) -->
+<header class="flex justify-between items-center px-8 w-full sticky top-0 z-50 h-16 bg-[#060e20]/60 backdrop-blur-xl border-b border-[#dee5ff]/10 shadow-[0_20px_40px_rgba(17,36,76,0.4)]">
+<div class="flex items-center gap-6">
+<div class="relative group">
+<span class="absolute inset-y-0 left-3 flex items-center text-on-surface-variant">
+<span class="material-symbols-outlined text-sm">search</span>
+</span>
+<input class="bg-surface-container-highest border-none rounded-lg pl-10 pr-4 py-1.5 text-sm w-64 focus:ring-2 focus:ring-primary/40 transition-all placeholder:text-on-surface-variant/50" placeholder="Search operations..." type="text"/>
+</div>
+<div class="hidden lg:flex items-center gap-6 font-['Inter'] text-sm font-medium">
+<span class="text-[#c0c1ff] font-bold">Overview</span>
+<span class="text-[#b9c8de] hover:text-[#dee5ff] cursor-pointer transition-opacity">Analytics</span>
+<span class="text-[#b9c8de] hover:text-[#dee5ff] cursor-pointer transition-opacity">Reports</span>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="text-[#b9c8de] hover:text-[#dee5ff] relative transition-transform active:scale-95">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+<span class="absolute top-0 right-0 w-2 h-2 bg-error rounded-full border-2 border-surface"></span>
+</button>
+<button class="text-[#b9c8de] hover:text-[#dee5ff] transition-transform active:scale-95">
+<span class="material-symbols-outlined" data-icon="chat_bubble_outline">chat_bubble_outline</span>
+</button>
+<div class="h-8 w-px bg-outline-variant/20 mx-2"></div>
+<div class="flex items-center gap-3 cursor-pointer group">
+<img alt="User Avatar" class="w-8 h-8 rounded-full border border-primary/20 group-hover:border-primary/50 transition-all" data-alt="Close up portrait of a professional male manager with a confident expression, modern office lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDRqaUZmfyunKWhb1fIFD42sRVEBzuNy6U5TUADQTkqW5ptdT9mzBMKb5xWf2BaEPmwxZb5IrOAA7kHrWPVhriXhU-MBXcY03ZFxG_RucgyVAyiuctgUr3PTnC6sSULB3uGAdIQg_wxnG9nkE8JJ1RMA2miD6_AjofM8cj026IAOH0u5WdTMkUKIG8bQgZ5UVbxPdaz74As2aL4YJC5MJWsBYyrAdalPBj5uFheagUOZtWSzq0eELKMe3EmQ_VnrH-dIFyHfMo3H7aX"/>
+<span class="text-sm font-semibold text-[#dee5ff]">Admin</span>
+</div>
+</div>
+</header>
+<section class="p-8 max-w-7xl w-full mx-auto space-y-8">
+<!-- Welcome Header -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+<div>
+<h2 class="text-3xl font-extrabold tracking-tight text-on-surface">Good morning, Admin 👋</h2>
+<p class="text-on-surface-variant mt-1">Here is what's happening with your workforce today.</p>
+</div>
+<div class="flex gap-3">
+<button class="bg-surface-container-high text-primary px-4 py-2 rounded-lg text-sm font-medium hover:bg-surface-variant transition-colors flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">download</span>
+                        Export Data
+                    </button>
+<button class="bg-gradient-to-br from-primary to-primary-container text-on-primary-fixed px-4 py-2 rounded-lg text-sm font-bold hover:shadow-[0_0_20px_rgba(112,115,255,0.3)] transition-all flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">person_add</span>
+                        Add Employee
+                    </button>
+</div>
+</div>
+<!-- KPI Cards Bento Grid -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<!-- Total Employees -->
+<div class="bg-surface-container-high p-6 rounded-xl border border-outline-variant/10 group hover:border-primary/20 transition-all">
+<div class="flex justify-between items-start mb-4">
+<div class="p-2 rounded-lg bg-primary/10 text-primary">
+<span class="material-symbols-outlined" data-icon="groups">groups</span>
+</div>
+<span class="text-xs font-bold text-primary px-2 py-1 bg-primary/5 rounded-full">+3 this month</span>
+</div>
+<p class="text-on-surface-variant text-sm font-medium">Total Employees</p>
+<h3 class="text-4xl font-bold mt-1">24</h3>
+<div class="mt-4 w-full bg-surface-container-lowest h-1.5 rounded-full overflow-hidden">
+<div class="bg-primary h-full w-[85%] rounded-full"></div>
+</div>
+</div>
+<!-- Active Employees -->
+<div class="bg-surface-container-high p-6 rounded-xl border border-outline-variant/10 group hover:border-primary/20 transition-all">
+<div class="flex justify-between items-start mb-4">
+<div class="p-2 rounded-lg bg-tertiary/10 text-tertiary">
+<span class="material-symbols-outlined" data-icon="bolt">bolt</span>
+</div>
+<span class="text-xs font-bold text-tertiary px-2 py-1 bg-tertiary/5 rounded-full">75% online</span>
+</div>
+<p class="text-on-surface-variant text-sm font-medium">Active Employees</p>
+<h3 class="text-4xl font-bold mt-1">18</h3>
+<div class="mt-4 flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-tertiary status-glow"></span>
+<span class="text-xs text-on-surface-variant">Real-time engagement high</span>
+</div>
+</div>
+<!-- New Joiners -->
+<div class="bg-surface-container-high p-6 rounded-xl border border-outline-variant/10 group hover:border-primary/20 transition-all">
+<div class="flex justify-between items-start mb-4">
+<div class="p-2 rounded-lg bg-secondary/10 text-secondary">
+<span class="material-symbols-outlined" data-icon="person_add">person_add</span>
+</div>
+<span class="text-xs font-bold text-secondary px-2 py-1 bg-secondary/5 rounded-full">+2 this week</span>
+</div>
+<p class="text-on-surface-variant text-sm font-medium">New Joiners</p>
+<h3 class="text-4xl font-bold mt-1">4</h3>
+<div class="mt-4 flex -space-x-2">
+<img alt="New user" class="w-6 h-6 rounded-full border-2 border-surface-container-high" data-alt="Portrait of a smiling young woman professional" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBJtPtBR7la_W5oTrI7XsuDZLVHdoFQK2m1wVlQkILFuBOhgjvsLHRHfNWe9S3gIhd8Mbhb_zHU0haGqLYtCMzac9g7yuM1-q1Km2TrReuiEUbVxOG9iEXkJyITUAYniZjiVmXER3kueKMrR1i-kzYYb-63pl0SDgqP6FW70WOYp7WpakmmOWH0NlPWqcmOpPw7Qx1XA-IoT47kOh20lSygKD9l5NsK8XAccjJBY2AKXkG2rUAOMTqQVblekmvo7aZkpE9L-c7KKVY_"/>
+<img alt="New user" class="w-6 h-6 rounded-full border-2 border-surface-container-high" data-alt="Portrait of a young man with glasses, professional casual style" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAhS9No2as17hYscxqeQ-Ltjlq9TPmNz5g5YFhDc0s30dfmYpn76z69TPxU4GSPOxpW6jGAjzdpnTlWWLgNG23GsW_RJXcwfnDYMJUt6K9WKo9ea7BJQ8Kj59zieYR6qFq9o7ye61gB-Pu_Od_lCJkb7MMs4A0_LNGXoz74SSWYCyMVplp28At9qaO9nVF_XmNgnJHyBWj2f2C2eVmTcFninFg4Zys_0SaUvKpncRR6qAKvz9982fsbWqHuGzQEjJjo6BP4I4F7vmju"/>
+<div class="w-6 h-6 rounded-full border-2 border-surface-container-high bg-surface-container-lowest flex items-center justify-center text-[8px] font-bold">+2</div>
+</div>
+</div>
+</div>
+<!-- Asymmetric Content Area -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+<!-- Recent Activity (Large Section) -->
+<div class="lg:col-span-8 bg-surface-container-low rounded-xl overflow-hidden border border-outline-variant/5">
+<div class="p-6 flex justify-between items-center bg-surface-container-high/50 backdrop-blur-sm">
+<h4 class="text-lg font-bold tracking-tight">Recent Activity</h4>
+<button class="text-primary text-xs font-semibold hover:underline">View all logs</button>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="text-on-surface-variant text-xs uppercase tracking-widest border-b border-outline-variant/5">
+<th class="px-6 py-4 font-semibold">Employee</th>
+<th class="px-6 py-4 font-semibold">Action</th>
+<th class="px-6 py-4 font-semibold text-right">Time</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/5">
+<tr class="hover:bg-surface-container-high/30 transition-colors group">
+<td class="px-6 py-4">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold text-xs">SC</div>
+<div>
+<p class="text-sm font-semibold">Sarah Chen</p>
+<p class="text-xs text-on-surface-variant">Engineering</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-4">
+<div class="flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+<span class="text-sm text-on-surface">Joined the organization</span>
+</div>
+</td>
+<td class="px-6 py-4 text-right text-xs text-on-surface-variant">2 hours ago</td>
+</tr>
+<tr class="hover:bg-surface-container-high/30 transition-colors">
+<td class="px-6 py-4">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-secondary/20 flex items-center justify-center text-secondary font-bold text-xs">JW</div>
+<div>
+<p class="text-sm font-semibold">James Wilson</p>
+<p class="text-xs text-on-surface-variant">Product Design</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-4">
+<div class="flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+<span class="text-sm text-on-surface">Updated profile details</span>
+</div>
+</td>
+<td class="px-6 py-4 text-right text-xs text-on-surface-variant">5 hours ago</td>
+</tr>
+<tr class="hover:bg-surface-container-high/30 transition-colors">
+<td class="px-6 py-4">
+<div class="flex items-center gap-3">
+<img alt="Employee" class="w-8 h-8 rounded-full" data-alt="Corporate professional woman in a grey blazer looking at the camera" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC7CS10ugGxukDjBHl6PdC1Ec8Imnpfts_p9WuX0-D5cRgavppnllCv-xMXoEIRrkjWfycIAuxHFn3iGWySPfRJcxQEVwgbji6dhC6SacoXcfnJVCvjg9iL-aNB-Gff8w1vu4146_Dxgyi0Dp7jkH_wU2oyr3uAjIwOeLKxpyhNNNmMOqiKwjUOwo-HAvydzLwbVDU5PabYR79c5VJYlKz70egc0vISfaYvb2eXlD9VG9SzBtsCqKLQEPBGps4C1OBkeCFi0mXWN_N8"/>
+<div>
+<p class="text-sm font-semibold">Elena Rodriguez</p>
+<p class="text-xs text-on-surface-variant">Human Resources</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-4">
+<div class="flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+<span class="text-sm text-on-surface">Request for leave approved</span>
+</div>
+</td>
+<td class="px-6 py-4 text-right text-xs text-on-surface-variant">Yesterday</td>
+</tr>
+<tr class="hover:bg-surface-container-high/30 transition-colors">
+<td class="px-6 py-4">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-tertiary/20 flex items-center justify-center text-tertiary font-bold text-xs">MK</div>
+<div>
+<p class="text-sm font-semibold">Marcus Kim</p>
+<p class="text-xs text-on-surface-variant">Sales</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-4">
+<div class="flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+<span class="text-sm text-on-surface">Completed onboarding</span>
+</div>
+</td>
+<td class="px-6 py-4 text-right text-xs text-on-surface-variant">Yesterday</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Workforce Insights (Small Section) -->
+<div class="lg:col-span-4 space-y-6">
+<div class="bg-surface-container-high p-6 rounded-xl border border-outline-variant/10">
+<h4 class="text-md font-bold mb-4">Department Distro</h4>
+<div class="space-y-4">
+<div>
+<div class="flex justify-between text-xs mb-1.5">
+<span class="text-on-surface-variant">Engineering</span>
+<span class="text-on-surface font-bold">42%</span>
+</div>
+<div class="w-full bg-surface-container-lowest h-1 rounded-full">
+<div class="bg-primary h-full w-[42%] rounded-full"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between text-xs mb-1.5">
+<span class="text-on-surface-variant">Product &amp; Design</span>
+<span class="text-on-surface font-bold">28%</span>
+</div>
+<div class="w-full bg-surface-container-lowest h-1 rounded-full">
+<div class="bg-tertiary h-full w-[28%] rounded-full"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between text-xs mb-1.5">
+<span class="text-on-surface-variant">Operations</span>
+<span class="text-on-surface font-bold">30%</span>
+</div>
+<div class="w-full bg-surface-container-lowest h-1 rounded-full">
+<div class="bg-secondary h-full w-[30%] rounded-full"></div>
+</div>
+</div>
+</div>
+</div>
+<div class="bg-primary-container/20 p-6 rounded-xl border border-primary/10 relative overflow-hidden group">
+<div class="relative z-10">
+<h4 class="text-md font-bold text-primary">Upgrade Plan</h4>
+<p class="text-xs text-on-primary-container mt-2 leading-relaxed">Unlock advanced analytics and payroll integration for your team.</p>
+<button class="mt-4 text-xs font-bold text-on-surface bg-surface-container-highest px-3 py-1.5 rounded flex items-center gap-1 group-hover:bg-primary group-hover:text-on-primary-fixed transition-colors">
+                                Explore Pro
+                                <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</button>
+</div>
+<div class="absolute -right-4 -bottom-4 opacity-10 rotate-12 scale-150 transition-transform group-hover:rotate-0">
+<span class="material-symbols-outlined text-8xl" style="font-size: 120px;">rocket_launch</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Bottom Nav for Mobile -->
+<nav class="md:hidden fixed bottom-0 left-0 right-0 glass-header flex justify-around items-center h-16 px-4 z-50">
+<a class="flex flex-col items-center gap-1 text-[#c0c1ff]" href="#">
+<span class="material-symbols-outlined" data-weight="fill">dashboard</span>
+<span class="text-[10px] font-medium">Dashboard</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-[#b9c8de]" href="#">
+<span class="material-symbols-outlined">group</span>
+<span class="text-[10px] font-medium">People</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-[#b9c8de]" href="#">
+<span class="material-symbols-outlined">history</span>
+<span class="text-[10px] font-medium">Activity</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-[#b9c8de]" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="text-[10px] font-medium">Settings</span>
+</a>
+</nav>
+</main>
+</body></html>

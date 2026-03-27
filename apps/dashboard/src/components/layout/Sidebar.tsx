@@ -3,150 +3,105 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
-import {
-  LayoutDashboard,
-  Users,
-  Activity,
-  Settings,
-  LogOut,
-  Shield,
-  X,
-  Menu,
-} from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
 
 const navItems = [
-  { label: "Overview", href: "/overview", icon: LayoutDashboard },
-  { label: "Employees", href: "/employees", icon: Users },
-  { label: "Activity", href: "/activity", icon: Activity },
-  { label: "Settings", href: "/settings", icon: Settings },
+  { label: "Dashboard", href: "/overview", icon: "dashboard_customize" },
+  { label: "Employees", href: "/employees", icon: "group" },
+  { label: "Activity", href: "/activity", icon: "history" },
+  { label: "Settings", href: "/settings", icon: "settings" },
 ];
 
-interface SidebarProps {
-  mobileOpen: boolean;
-  onMobileClose: () => void;
-}
-
-export function Sidebar({ mobileOpen, onMobileClose }: SidebarProps) {
+export function Sidebar() {
   const pathname = usePathname();
 
-  const content = (
-    <div className="flex flex-col h-full">
-      {/* Logo */}
-      <div className="flex items-center gap-3 px-5 pt-6 pb-8">
-        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-violet-500 flex items-center justify-center shadow-lg shadow-brand-500/25">
-          <Shield className="w-4.5 h-4.5 text-white" />
+  return (
+    <>
+      <aside className="hidden md:flex flex-col h-full py-6 px-4 bg-surface-container-low shrink-0 w-64 border-r border-outline-variant/10 font-sans font-medium tracking-tight text-sm">
+        <div className="mb-10 px-2 flex items-center gap-3">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
+            <span className="material-symbols-outlined text-white text-lg">
+              corporate_fare
+            </span>
+          </div>
+          <div>
+            <h1 className="text-lg font-bold tracking-tighter text-on-surface">
+              Enterprise OS
+            </h1>
+            <p className="text-[10px] text-on-surface-variant uppercase tracking-widest">
+              Management Suite
+            </p>
+          </div>
         </div>
-        <div>
-          <h1 className="text-base font-bold text-white tracking-tight">
-            Cipathon
-          </h1>
-          <p className="text-[10px] text-muted-foreground -mt-0.5">
-            Enterprise Guard
-          </p>
-        </div>
-      </div>
 
-      {/* Nav */}
-      <nav className="flex-1 px-3 space-y-1">
+        <nav className="flex-1 space-y-1">
+          {navItems.map((item) => {
+            const isActive =
+              pathname === item.href ||
+              (item.href !== "/overview" && pathname.startsWith(item.href));
+
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200",
+                  isActive
+                    ? "text-primary bg-primary/10 shadow-[inset_2px_0_0_0_currentColor]"
+                    : "text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/50"
+                )}
+              >
+                <span className="material-symbols-outlined">{item.icon}</span>
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="pt-6 border-t border-outline-variant/10 space-y-1">
+          <Link
+            href="/support"
+            className="flex items-center gap-3 px-3 py-2.5 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/50 transition-colors duration-200"
+          >
+            <span className="material-symbols-outlined">help_outline</span>
+            <span>Support</span>
+          </Link>
+          <Link
+            href="/account"
+            className="flex items-center gap-3 px-3 py-2.5 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/50 transition-colors duration-200"
+          >
+            <span className="material-symbols-outlined">manage_accounts</span>
+            <span>Account</span>
+          </Link>
+        </div>
+      </aside>
+
+      {/* Bottom Nav for Mobile */}
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 glass-header flex justify-around items-center h-16 px-4 z-50">
         {navItems.map((item) => {
           const isActive =
             pathname === item.href ||
             (item.href !== "/overview" && pathname.startsWith(item.href));
+
           return (
             <Link
               key={item.href}
               href={item.href}
-              onClick={onMobileClose}
               className={cn(
-                "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200",
-                isActive
-                  ? "bg-brand-500/15 text-brand-400 shadow-sm"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                "flex flex-col items-center gap-1",
+                isActive ? "text-primary" : "text-on-surface-variant"
               )}
             >
-              <item.icon className={cn("w-4.5 h-4.5", isActive && "text-brand-400")} />
-              {item.label}
-              {isActive && (
-                <motion.div
-                  layoutId="sidebar-active"
-                  className="ml-auto w-1 h-4 rounded-full bg-brand-500"
-                  transition={{ type: "spring", bounce: 0.2, duration: 0.4 }}
-                />
-              )}
+              <span
+                className={cn("material-symbols-outlined", isActive && "[font-variation-settings:'FILL'_1]")}
+              >
+                {item.icon}
+              </span>
+              <span className="text-[10px] font-medium">{item.label}</span>
             </Link>
           );
         })}
       </nav>
-
-      {/* User */}
-      <div className="px-3 pb-5">
-        <div className="border-t border-border/50 pt-4">
-          <div className="flex items-center gap-3 px-3 py-2">
-            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-brand-500 to-violet-600 flex items-center justify-center text-xs font-bold text-white">
-              A
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-foreground truncate">
-                Admin User
-              </p>
-              <p className="text-[10px] text-muted-foreground truncate">
-                admin@cipathon.io
-              </p>
-            </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-8 w-8 text-muted-foreground hover:text-destructive"
-            >
-              <LogOut className="w-4 h-4" />
-            </Button>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-
-  return (
-    <>
-      {/* Desktop sidebar */}
-      <aside className="hidden lg:flex w-[240px] flex-col fixed inset-y-0 left-0 z-30 bg-sidebar border-r border-sidebar-border">
-        {content}
-      </aside>
-
-      {/* Mobile sidebar overlay */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden"
-              onClick={onMobileClose}
-            />
-            <motion.aside
-              initial={{ x: "-100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "-100%" }}
-              transition={{ type: "spring", bounce: 0.15, duration: 0.4 }}
-              className="fixed inset-y-0 left-0 z-50 w-[260px] bg-sidebar border-r border-sidebar-border lg:hidden"
-            >
-              <Button
-                variant="ghost"
-                size="icon"
-                className="absolute top-4 right-3 h-8 w-8 text-muted-foreground"
-                onClick={onMobileClose}
-              >
-                <X className="w-4 h-4" />
-              </Button>
-              {content}
-            </motion.aside>
-          </>
-        )}
-      </AnimatePresence>
     </>
   );
 }
