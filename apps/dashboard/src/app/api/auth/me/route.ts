@@ -14,6 +14,8 @@ export async function GET(req: Request) {
         fullName: true,
         company: true,
         isVerified: true,
+        reportEmails: true,
+        redactionSensitivity: true,
         createdAt: true,
       },
     });

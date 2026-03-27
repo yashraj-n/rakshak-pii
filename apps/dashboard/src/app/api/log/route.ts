@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import prisma from '@/lib/db';
 import { HttpError, normalizeError, verifyAuthHeader } from '@/lib/auth/verify-token';
+import { computeRiskLevel } from '@/lib/utils';
+import { shouldAlert, sendSeverityAlert } from '@/lib/activity/send-alert';
 
 const logIngestSchema = z.object({
   payload: z.string().min(1),
@@ -37,12 +39,14 @@ export async function POST(req: Request) {
 
     const employee = await prisma.employee.findUnique({
       where: { enterpriseCode },
-      select: { id: true },
+      select: { id: true, name: true, email: true, companyId: true },
     });
 
     if (!employee) {
       return NextResponse.json({ error: 'Invalid enterprise code' }, { status: 401 });
     }
+
+    const severity = computeRiskLevel(parsed.data.detectionType);
 
     const created = await prisma.activityLog.create({
       data: {
@@ -52,6 +56,7 @@ export async function POST(req: Request) {
         detectionType: parsed.data.detectionType,
         probability: parsed.data.probability,
         status: parsed.data.status,
+        severity,
       },
       select: {
         id: true,
@@ -59,12 +64,69 @@ export async function POST(req: Request) {
       },
     });
 
+    // Fire-and-forget alert email
+    dispatchAlertIfNeeded(
+      employee.id,
+      employee.name,
+      employee.email,
+      employee.companyId,
+      severity,
+      parsed.data.detectionType,
+      parsed.data.payload,
+      parsed.data.status,
+    ).catch(() => {});
+
     return NextResponse.json(
       { success: true, id: created.id, createdAt: created.createdAt },
       { status: 201 },
     );
   } catch (err: unknown) {
     return NextResponse.json({ error: normalizeError(err) }, { status: 500 });
+  }
+}
+
+/**
+ * Fire-and-forget: check company sensitivity and send email alerts if needed.
+ */
+async function dispatchAlertIfNeeded(
+  employeeId: string,
+  employeeName: string,
+  employeeEmail: string,
+  companyId: string,
+  severity: string,
+  detectionType: string[],
+  payload: string,
+  status: string,
+): Promise<void> {
+  try {
+    const company = await prisma.user.findUnique({
+      where: { id: companyId },
+      select: {
+        company: true,
+        reportEmails: true,
+        redactionSensitivity: true,
+      },
+    });
+
+    if (!company || company.reportEmails.length === 0) return;
+
+    const sens = company.redactionSensitivity as 'conservative' | 'balanced' | 'aggressive';
+    const sev = severity as 'HIGH' | 'MEDIUM' | 'LOW';
+
+    if (!shouldAlert(sens, sev)) return;
+
+    await sendSeverityAlert({
+      employeeName,
+      employeeEmail,
+      severity: sev,
+      detectionType,
+      payload,
+      status,
+      companyName: company.company,
+      reportEmails: company.reportEmails,
+    });
+  } catch (err: unknown) {
+    console.error('dispatchAlertIfNeeded failed', err instanceof Error ? err.message : err);
   }
 }
 
@@ -117,6 +179,7 @@ export async function GET(req: Request) {
       detectionType: string[];
       probability: number;
       status: string;
+      severity: string;
       createdAt: Date;
     }> = await prisma.activityLog.findMany({
       where: employeeId
