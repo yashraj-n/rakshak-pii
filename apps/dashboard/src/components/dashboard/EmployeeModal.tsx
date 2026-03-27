@@ -15,32 +15,31 @@ import { Button } from "@/components/ui/button";
 import { BackgroundGradient } from "@/components/aceternity/background-gradient";
 import { Copy, Check, UserPlus } from "lucide-react";
 
-function generateCode(): string {
-  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-  const seg = (len: number) =>
-    Array.from({ length: len }, () =>
-      chars[Math.floor(Math.random() * chars.length)]
-    ).join("");
-  return `ENT-${seg(4)}-${seg(4)}-${seg(4)}`;
-}
-
 interface EmployeeModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSubmit: (data: { name: string; email: string; code: string }) => void;
+  onSubmit: (data: { name: string; email: string }) => void;
+  createdEnterpriseCode: string | null;
+  submitError: string;
+  isSubmitting: boolean;
 }
 
-export function EmployeeModal({ open, onOpenChange, onSubmit }: EmployeeModalProps) {
+export function EmployeeModal({
+  open,
+  onOpenChange,
+  onSubmit,
+  createdEnterpriseCode,
+  submitError,
+  isSubmitting,
+}: EmployeeModalProps) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [generatedCode, setGeneratedCode] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [errors, setErrors] = useState<{ name?: string; email?: string }>({});
 
   const reset = () => {
     setName("");
     setEmail("");
-    setGeneratedCode(null);
     setCopied(false);
     setErrors({});
   };
@@ -57,15 +56,12 @@ export function EmployeeModal({ open, onOpenChange, onSubmit }: EmployeeModalPro
       setErrors(newErrors);
       return;
     }
-
-    const code = generateCode();
-    setGeneratedCode(code);
-    onSubmit({ name: name.trim(), email: email.trim(), code });
+    onSubmit({ name: name.trim(), email: email.trim() });
   };
 
   const handleCopy = async () => {
-    if (!generatedCode) return;
-    await navigator.clipboard.writeText(generatedCode);
+    if (!createdEnterpriseCode) return;
+    await navigator.clipboard.writeText(createdEnterpriseCode);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -90,14 +86,19 @@ export function EmployeeModal({ open, onOpenChange, onSubmit }: EmployeeModalPro
               Add Employee
             </DialogTitle>
             <DialogDescription className="text-muted-foreground">
-              {generatedCode
+              {createdEnterpriseCode
                 ? "Employee added. Share the enterprise code below."
                 : "Enter the employee details to generate an enterprise code."}
             </DialogDescription>
           </DialogHeader>
 
-          {!generatedCode ? (
+          {!createdEnterpriseCode ? (
             <form onSubmit={handleSubmit} className="space-y-4 mt-4">
+              {submitError ? (
+                <div className="rounded-md border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">
+                  {submitError}
+                </div>
+              ) : null}
               <div className="space-y-2">
                 <Label htmlFor="emp-name" className="text-foreground text-sm">
                   Full Name
@@ -111,6 +112,7 @@ export function EmployeeModal({ open, onOpenChange, onSubmit }: EmployeeModalPro
                     setErrors((prev) => ({ ...prev, name: undefined }));
                   }}
                   className="bg-muted/30 border-border"
+                  disabled={isSubmitting}
                 />
                 {errors.name && (
                   <p className="text-xs text-destructive">{errors.name}</p>
@@ -130,6 +132,7 @@ export function EmployeeModal({ open, onOpenChange, onSubmit }: EmployeeModalPro
                     setErrors((prev) => ({ ...prev, email: undefined }));
                   }}
                   className="bg-muted/30 border-border"
+                  disabled={isSubmitting}
                 />
                 {errors.email && (
                   <p className="text-xs text-destructive">{errors.email}</p>
@@ -138,6 +141,7 @@ export function EmployeeModal({ open, onOpenChange, onSubmit }: EmployeeModalPro
               <Button
                 type="submit"
                 className="w-full bg-brand-600 hover:bg-brand-500 text-white"
+                disabled={isSubmitting}
               >
                 Generate Enterprise Code
               </Button>
@@ -158,7 +162,7 @@ export function EmployeeModal({ open, onOpenChange, onSubmit }: EmployeeModalPro
                 <BackgroundGradient containerClassName="w-full" className="w-full">
                   <div className="flex items-center justify-between bg-card rounded-xl px-4 py-3">
                     <code className="text-lg font-mono font-bold text-foreground tracking-wider">
-                      {generatedCode}
+                      {createdEnterpriseCode}
                     </code>
                     <Button
                       variant="ghost"

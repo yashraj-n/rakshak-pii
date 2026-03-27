@@ -4,7 +4,6 @@
 
 # HIGH
 
-- word doc and email ignore
   - Efficiency over security?
 - model
 
