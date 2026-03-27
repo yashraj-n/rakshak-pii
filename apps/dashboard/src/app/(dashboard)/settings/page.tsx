@@ -31,7 +31,7 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="space-y-6 max-w-2xl">
+    <div className="px-8 py-6 space-y-6 max-w-4xl w-full">
       {/* Header */}
       <div>
         <h1 className="text-2xl font-bold text-foreground">Settings</h1>
@@ -155,32 +155,41 @@ export default function SettingsPage() {
                     value: "low",
                     label: "Low",
                     desc: "Only obvious PII",
+                    activeClass: "border-blue-500 bg-blue-500/10",
+                    hoverClass: "hover:border-blue-500/50 hover:bg-blue-500/5",
+                    textClass: "text-blue-500",
                   },
                   {
                     value: "medium",
                     label: "Medium",
                     desc: "Balanced detection",
+                    activeClass: "border-orange-500 bg-orange-500/10",
+                    hoverClass: "hover:border-orange-500/50 hover:bg-orange-500/5",
+                    textClass: "text-orange-500",
                   },
                   {
                     value: "high",
                     label: "High",
                     desc: "Aggressive scanning",
+                    activeClass: "border-red-500 bg-red-500/10",
+                    hoverClass: "hover:border-red-500/50 hover:bg-red-500/5",
+                    textClass: "text-red-500",
                   },
                 ].map((option) => (
                   <label
                     key={option.value}
-                    className={`flex-1 flex flex-col items-center gap-2 p-4 rounded-xl border cursor-pointer transition-all ${
+                    className={`group flex-1 flex flex-col items-center gap-2 p-4 rounded-xl border cursor-pointer transition-all duration-300 ${
                       sensitivity === option.value
-                        ? "border-brand-500 bg-brand-500/5"
-                        : "border-border hover:border-border/80 hover:bg-muted/20"
+                        ? option.activeClass
+                        : `border-border ${option.hoverClass}`
                     }`}
                   >
                     <RadioGroupItem value={option.value} className="sr-only" />
                     <span
-                      className={`text-sm font-semibold ${
+                      className={`text-sm font-semibold transition-colors ${
                         sensitivity === option.value
-                          ? "text-brand-400"
-                          : "text-foreground"
+                          ? option.textClass
+                          : `text-foreground group-${option.hoverClass.split(' ')[0]}` // Matches the border hover color
                       }`}
                     >
                       {option.label}
