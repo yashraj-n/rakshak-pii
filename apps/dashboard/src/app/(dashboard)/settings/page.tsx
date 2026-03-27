@@ -35,8 +35,8 @@ export default function SettingsPage() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-4 mb-8">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Settings</h1>
-          <p className="text-sm text-muted-foreground mt-1">
+          <h1 className="text-2xl font-bold" style={{ color: "#EDEDED" }}>Settings</h1>
+          <p className="text-sm mt-1" style={{ color: "#9AA0A6" }}>
             Configure alerts, sensitivity, and enterprise preferences
           </p>
         </div>
@@ -44,17 +44,20 @@ export default function SettingsPage() {
 
       {/* Tabs */}
       <Tabs defaultValue="alerts" className="w-full">
-        <TabsList className="bg-muted/30 border border-border">
+        <TabsList
+          className="border"
+          style={{ background: "rgba(26, 29, 36, 0.5)", borderColor: "rgba(42, 47, 58, 0.3)" }}
+        >
           <TabsTrigger
             value="alerts"
-            className="gap-2 data-[state=active]:bg-brand-500/15 data-[state=active]:text-brand-400"
+            className="gap-2 data-[state=active]:bg-[rgba(198,168,94,0.12)] data-[state=active]:text-[#C6A85E]"
           >
             <Bell className="w-4 h-4" />
             Alerts
           </TabsTrigger>
           <TabsTrigger
             value="general"
-            className="gap-2 data-[state=active]:bg-brand-500/15 data-[state=active]:text-brand-400"
+            className="gap-2 data-[state=active]:bg-[rgba(198,168,94,0.12)] data-[state=active]:text-[#C6A85E]"
           >
             <Sliders className="w-4 h-4" />
             General
@@ -63,12 +66,15 @@ export default function SettingsPage() {
 
         {/* Alerts Tab */}
         <TabsContent value="alerts" className="mt-6 space-y-6">
-          <div className="rounded-xl border border-border bg-card p-6 space-y-5">
+          <div
+            className="rounded-xl p-6 space-y-5"
+            style={{ background: "#12141A", border: "1px solid rgba(42, 47, 58, 0.25)" }}
+          >
             <div>
-              <h3 className="text-base font-semibold text-foreground mb-1">
+              <h3 className="text-base font-semibold mb-1" style={{ color: "#EDEDED" }}>
                 Alert Email Addresses
               </h3>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm" style={{ color: "#9AA0A6" }}>
                 Receive notifications when high-risk PII events are detected
               </p>
             </div>
@@ -79,14 +85,19 @@ export default function SettingsPage() {
                 <Badge
                   key={email}
                   variant="secondary"
-                  className="bg-muted/50 text-foreground pl-3 pr-1.5 py-1.5 gap-1.5 text-sm"
+                  className="pl-3 pr-1.5 py-1.5 gap-1.5 text-sm"
+                  style={{
+                    background: "rgba(26, 29, 36, 0.8)",
+                    color: "#EDEDED",
+                    border: "1px solid rgba(42, 47, 58, 0.3)",
+                  }}
                 >
                   {email}
                   <button
                     onClick={() => handleRemoveEmail(email)}
-                    className="ml-1 hover:bg-destructive/20 rounded-full p-0.5 transition-colors"
+                    className="ml-1 rounded-full p-0.5 transition-colors duration-200 hover:bg-[rgba(224,82,82,0.15)]"
                   >
-                    <X className="w-3 h-3 text-muted-foreground hover:text-destructive" />
+                    <X className="w-3 h-3" style={{ color: "#9AA0A6" }} />
                   </button>
                 </Badge>
               ))}
@@ -99,12 +110,22 @@ export default function SettingsPage() {
                 value={newEmail}
                 onChange={(e) => setNewEmail(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleAddEmail()}
-                className="flex-1 bg-muted/30 border-border"
+                className="flex-1 gold-focus-ring"
+                style={{
+                  background: "rgba(26, 29, 36, 0.5)",
+                  borderColor: "rgba(42, 47, 58, 0.3)",
+                  color: "#EDEDED",
+                }}
               />
               <Button
                 onClick={handleAddEmail}
                 variant="secondary"
                 className="gap-1.5"
+                style={{
+                  background: "transparent",
+                  border: "1px solid rgba(198, 168, 94, 0.4)",
+                  color: "#C6A85E",
+                }}
               >
                 <Plus className="w-4 h-4" />
                 Add Email
@@ -112,7 +133,10 @@ export default function SettingsPage() {
             </div>
 
             <div className="pt-2">
-              <Button className="bg-brand-600 hover:bg-brand-500 text-white">
+              <Button
+                className="font-semibold"
+                style={{ background: "#C6A85E", color: "#0A0A0A" }}
+              >
                 Save Changes
               </Button>
             </div>
@@ -121,12 +145,16 @@ export default function SettingsPage() {
 
         {/* General Tab */}
         <TabsContent value="general" className="mt-6 space-y-6">
-          <div className="rounded-xl border border-border bg-card p-6 space-y-6">
+          <div
+            className="rounded-xl p-6 space-y-6"
+            style={{ background: "#12141A", border: "1px solid rgba(42, 47, 58, 0.25)" }}
+          >
             {/* Enterprise Name */}
             <div className="space-y-2">
               <Label
                 htmlFor="enterprise-name"
-                className="text-sm font-medium text-foreground"
+                className="text-sm font-medium"
+                style={{ color: "#EDEDED" }}
               >
                 Enterprise Name
               </Label>
@@ -134,16 +162,21 @@ export default function SettingsPage() {
                 id="enterprise-name"
                 value={enterpriseName}
                 onChange={(e) => setEnterpriseName(e.target.value)}
-                className="max-w-sm bg-muted/30 border-border"
+                className="max-w-sm gold-focus-ring"
+                style={{
+                  background: "rgba(26, 29, 36, 0.5)",
+                  borderColor: "rgba(42, 47, 58, 0.3)",
+                  color: "#EDEDED",
+                }}
               />
             </div>
 
             {/* Redaction Sensitivity */}
             <div className="space-y-3">
-              <Label className="text-sm font-medium text-foreground">
+              <Label className="text-sm font-medium" style={{ color: "#EDEDED" }}>
                 Redaction Sensitivity
               </Label>
-              <p className="text-sm text-muted-foreground -mt-1">
+              <p className="text-sm -mt-1" style={{ color: "#9AA0A6" }}>
                 Higher sensitivity catches more potential PII but may produce
                 more false positives
               </p>
@@ -155,63 +188,49 @@ export default function SettingsPage() {
                 {[
                   {
                     value: "low",
-                    label: (
-                      <span className="flex items-center justify-center gap-2">
-                        <span className="material-symbols-outlined text-[18px]">gpp_good</span>
-                        Conservative (Low)
-                      </span>
-                    ),
-                    desc: "Flags only highly obvious PII markers (e.g. standard SSN formats). Minimal false positives.",
-                    activeClass: "border-blue-500 bg-blue-500/10",
-                    hoverClass: "hover:border-blue-500/50 hover:bg-blue-500/5",
-                    textClass: "text-blue-500",
+                    label: "Conservative (Low)",
+                    icon: "gpp_good",
+                    desc: "Flags only highly obvious PII markers. Minimal false positives.",
+                    color: "#4A90E2",
                   },
                   {
                     value: "medium",
-                    label: (
-                      <span className="flex items-center justify-center gap-2">
-                        <span className="material-symbols-outlined text-[18px]">gpp_maybe</span>
-                        Balanced (Medium)
-                      </span>
-                    ),
-                    desc: "Standard detection. Analyzes contextual clues to catch typical data leakage attempts.",
-                    activeClass: "border-orange-500 bg-orange-500/10",
-                    hoverClass: "hover:border-orange-500/50 hover:bg-orange-500/5",
-                    textClass: "text-orange-500",
+                    label: "Balanced (Medium)",
+                    icon: "gpp_maybe",
+                    desc: "Standard detection. Analyzes contextual clues to catch typical leakage.",
+                    color: "#E0B84C",
                   },
                   {
                     value: "high",
-                    label: (
-                      <span className="flex items-center justify-center gap-2">
-                        <span className="material-symbols-outlined text-[18px]">gpp_bad</span>
-                        Aggressive (High)
-                      </span>
-                    ),
-                    desc: "Deep inspection. Flags edge cases, near-matches, and obfuscated text. Highest false positive rate.",
-                    activeClass: "border-red-500 bg-red-500/10",
-                    hoverClass: "hover:border-red-500/50 hover:bg-red-500/5",
-                    textClass: "text-red-500",
+                    label: "Aggressive (High)",
+                    icon: "gpp_bad",
+                    desc: "Deep inspection. Flags edge cases and obfuscated text. Highest false positive rate.",
+                    color: "#E05252",
                   },
                 ].map((option) => (
                   <label
                     key={option.value}
-                    className={`group flex-1 flex flex-col items-center gap-2 p-4 rounded-xl border cursor-pointer transition-all duration-300 ${
-                      sensitivity === option.value
-                        ? option.activeClass
-                        : `border-border ${option.hoverClass}`
-                    }`}
+                    className="group flex-1 flex flex-col items-center gap-2 p-4 rounded-xl cursor-pointer transition-all duration-300"
+                    style={{
+                      background: sensitivity === option.value ? `${option.color}10` : "transparent",
+                      border: `1px solid ${
+                        sensitivity === option.value
+                          ? `${option.color}50`
+                          : "rgba(42, 47, 58, 0.3)"
+                      }`,
+                    }}
                   >
                     <RadioGroupItem value={option.value} className="sr-only" />
                     <span
-                      className={`text-sm font-semibold transition-colors ${
-                        sensitivity === option.value
-                          ? option.textClass
-                          : `text-foreground group-${option.hoverClass.split(' ')[0]}` // Matches the border hover color
-                      }`}
+                      className="flex items-center justify-center gap-2 text-sm font-semibold transition-colors"
+                      style={{
+                        color: sensitivity === option.value ? option.color : "#EDEDED",
+                      }}
                     >
+                      <span className="material-symbols-outlined text-[18px]">{option.icon}</span>
                       {option.label}
                     </span>
-                    <span className="text-[10px] text-muted-foreground text-center">
+                    <span className="text-[10px] text-center" style={{ color: "#9AA0A6" }}>
                       {option.desc}
                     </span>
                   </label>
@@ -220,7 +239,10 @@ export default function SettingsPage() {
             </div>
 
             <div className="pt-2">
-              <Button className="bg-brand-600 hover:bg-brand-500 text-white">
+              <Button
+                className="font-semibold"
+                style={{ background: "#C6A85E", color: "#0A0A0A" }}
+              >
                 Save Changes
               </Button>
             </div>

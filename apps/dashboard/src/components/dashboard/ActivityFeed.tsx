@@ -25,7 +25,11 @@ function highlightRedacted(text: string) {
     part === "[REDACTED]" ? (
       <span
         key={i}
-        className="inline-block bg-red-500/15 text-red-400 px-1.5 py-0.5 rounded text-xs font-mono font-semibold"
+        className="inline-block px-1.5 py-0.5 rounded text-xs font-mono font-semibold"
+        style={{
+          background: "rgba(224, 82, 82, 0.12)",
+          color: "#E05252",
+        }}
       >
         [REDACTED]
       </span>
@@ -51,7 +55,7 @@ const itemVariants = {
 export function ActivityFeed({ activities }: ActivityFeedProps) {
   if (activities.length === 0) {
     return (
-      <div className="text-center py-16 text-muted-foreground">
+      <div className="text-center py-16" style={{ color: "#9AA0A6" }}>
         <p className="text-sm">No activity recorded yet.</p>
       </div>
     );
@@ -68,35 +72,51 @@ export function ActivityFeed({ activities }: ActivityFeedProps) {
         <motion.div
           key={item.id}
           variants={itemVariants}
-          className="rounded-xl border border-border bg-card p-4 hover:bg-muted/20 transition-colors"
+          className="rounded-xl p-4 transition-colors duration-200 gold-border-glow"
+          style={{
+            background: "#12141A",
+            border: "1px solid rgba(42, 47, 58, 0.2)",
+          }}
         >
           <div className="flex items-start justify-between mb-3">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-brand-500/80 to-violet-600/80 flex items-center justify-center text-xs font-bold text-white">
+              <div
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold"
+                style={{
+                  background: "rgba(198, 168, 94, 0.1)",
+                  color: "#C6A85E",
+                }}
+              >
                 {item.employeeInitials}
               </div>
               <div>
-                <p className="text-sm font-medium text-foreground">
+                <p className="text-sm font-medium" style={{ color: "#EDEDED" }}>
                   {item.employeeName}
                 </p>
-                <p className="text-[10px] text-muted-foreground">
+                <p className="text-[10px]" style={{ color: "#9AA0A6" }}>
                   {item.timestamp}
                 </p>
               </div>
             </div>
             <Badge
               variant="secondary"
-              className={cn(
-                "text-[10px] font-medium uppercase tracking-wider",
-                item.type === "paste"
-                  ? "bg-amber-500/10 text-amber-400 border-amber-500/20"
-                  : "bg-blue-500/10 text-blue-400 border-blue-500/20"
-              )}
+              className={cn("text-[10px] font-medium uppercase tracking-wider")}
+              style={{
+                background: item.type === "paste" ? "rgba(224, 184, 76, 0.1)" : "rgba(74, 144, 226, 0.1)",
+                color: item.type === "paste" ? "#E0B84C" : "#4A90E2",
+                border: `1px solid ${item.type === "paste" ? "rgba(224, 184, 76, 0.2)" : "rgba(74, 144, 226, 0.2)"}`,
+              }}
             >
               {item.type}
             </Badge>
           </div>
-          <div className="bg-muted/30 rounded-lg px-3 py-2.5 text-sm leading-relaxed text-muted-foreground">
+          <div
+            className="rounded-lg px-3 py-2.5 text-sm leading-relaxed"
+            style={{
+              background: "rgba(26, 29, 36, 0.5)",
+              color: "#9AA0A6",
+            }}
+          >
             {highlightRedacted(item.redactedText)}
           </div>
         </motion.div>
