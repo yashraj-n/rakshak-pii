@@ -8,25 +8,39 @@ generator client {
 }
 
 model User {
-  id             String   @id @default(auto()) @map("_id") @db.ObjectId
-  email          String   @unique
-  password       String
-  fullName       String
-  company        String
-  isVerified     Boolean  @default(false)
-  verifyToken    String?
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  email       String   @unique
+  password    String
+  fullName    String
+  company     String
+  isVerified  Boolean  @default(false)
+  verifyToken String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }
 
 model Employee {
-  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  id             String @id @default(auto()) @map("_id") @db.ObjectId
   name           String
-  email          String   @unique
-  enterpriseCode String   @unique
-  status         String   @default("active")
-  companyId      String   @db.ObjectId
-  
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  email          String @unique
+  enterpriseCode String @unique
+  status         String @default("active")
+  companyId      String @db.ObjectId
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ActivityLog {
+  id         String @id @default(auto()) @map("_id") @db.ObjectId
+  employeeId String @db.ObjectId
+  payload    String
+
+  /// PII ///
+  type          String // paste | type
+  detectionType String // SSN | Credit Card | etc.
+  probability   Int // 0-100
+  status        String // blocked | allowed
+
+  createdAt DateTime @default(now())
 }
