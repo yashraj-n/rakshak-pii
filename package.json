@@ -1,0 +1,11 @@
+{
+  "name": "cipathon-ext",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "client": "cd apps/dashboard && bun dev",
+    "extension": "cd apps/extension && bun dev"
+  }
+}

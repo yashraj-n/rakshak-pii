@@ -1,0 +1,18 @@
+---
+alwaysApply: true
+---
+# Function Design Rules
+
+- Functions should do ONE thing (Single Responsibility)
+- Keep functions short (max ~50 lines)
+- Use descriptive names with verbs (e.g., `calculateWinner()` not `calc()`)
+- Limit parameters to 3-4; use config objects for more
+- No large functions within other functions - extract to separate functions
+- Prefer arrow functions for callbacks and anonymous functions
+- Always use strict equality (`===` and `!==`)
+
+## Function Naming
+- Use camelCase for functions and variables
+- Use PascalCase for classes and React components
+- Use UPPER_SNAKE_CASE for constants
+- Include verbs in function names to describe action
