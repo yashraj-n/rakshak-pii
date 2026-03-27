@@ -1,15 +1,16 @@
 /**
- * Cipathon Guard — Popup State Machine
+ * RakshaNetra — Popup State Machine
  *
- * Views: view-setup | view-enterprise-key | view-dashboard
- * Storage keys: mode, enterpriseKey, enabled,
- *               redactionsToday, totalRedactions, pasteBlocked, typingBlocked
+ * Views: view-setup | view-secondary-setup | view-enterprise-key | view-dashboard
  */
 
 interface StorageData {
-  mode?: "personal" | "enterprise";
+  mode?: "local" | "enterprise";
+  subMode?: "standard" | "advanced" | "key" | "request";
   enterpriseKey?: string;
   enabled?: boolean;
+  
+  // Telemetry
   redactionsToday?: number;
   totalRedactions?: number;
   pasteBlocked?: number;
@@ -18,19 +19,37 @@ interface StorageData {
 
 // ── Helpers ──────────────────────────────────────────────
 
-function $(id: string): HTMLElement {
-  return document.getElementById(id)!;
+console.log('[RakshaNetra] Popup JS Loaded');
+
+function $(id: string): HTMLElement | null {
+  const el = document.getElementById(id);
+  if (!el && id !== 'view-secondary-setup') {
+    console.warn(`[RakshaNetra] Element not found: #${id}`);
+  }
+  return el;
 }
 
 function showView(viewId: string): void {
-  document.querySelectorAll(".view").forEach((el) => el.classList.remove("active"));
-  $(viewId).classList.add("active");
+  console.log(`[RakshaNetra] Switching to View: ${viewId}`);
+  document.querySelectorAll(".view").forEach((el) => {
+    el.classList.remove("active");
+  });
+  
+  const target = $(viewId);
+  if (target) {
+    // allow reflow
+    setTimeout(() => {
+      target.classList.add("active");
+    }, 10);
+  } else {
+    console.error(`[RakshaNetra] Failed to switch to missing view: ${viewId}`);
+  }
 }
 
 function readStorage(): Promise<StorageData> {
   return new Promise((resolve) => {
     chrome.storage.local.get(
-      ["mode", "enterpriseKey", "enabled", "redactionsToday", "totalRedactions", "pasteBlocked", "typingBlocked"],
+      ["mode", "subMode", "enterpriseKey", "enabled", "redactionsToday", "totalRedactions", "pasteBlocked", "typingBlocked"],
       (data) => resolve(data as StorageData)
     );
   });
@@ -42,54 +61,63 @@ function writeStorage(data: Partial<StorageData>): Promise<void> {
   });
 }
 
+// Count up animation
+function animateValue(obj: HTMLElement | null, start: number, end: number, duration: number) {
+  if (!obj) return;
+  let startTimestamp: number | null = null;
+  const step = (timestamp: number) => {
+    if (!startTimestamp) startTimestamp = timestamp;
+    const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+    // Ease out quad
+    const easeOut = progress * (2 - progress);
+    obj.innerHTML = Math.floor(easeOut * (end - start) + start).toString();
+    if (progress < 1) {
+      window.requestAnimationFrame(step);
+    } else {
+      obj.innerHTML = end.toString();
+    }
+  };
+  window.requestAnimationFrame(step);
+}
+
+function updateTelemetry(id: string, newVal: number) {
+  const el = $(id);
+  if (!el) return;
+  const oldVal = parseInt(el.getAttribute("data-val") || "0", 10);
+  if (oldVal !== newVal) {
+    el.setAttribute("data-val", newVal.toString());
+    animateValue(el, oldVal, newVal, 800);
+  }
+}
+
 // ── Dashboard Rendering ──────────────────────────────────
 
 function renderDashboard(data: StorageData): void {
   const isEnterprise = data.mode === "enterprise";
 
-  // Stats
-  $("stat-redactions-today").textContent = String(data.redactionsToday ?? 0);
-  $("stat-total-redactions").textContent = String(data.totalRedactions ?? 0);
-  $("stat-paste-blocked").textContent = String(data.pasteBlocked ?? 0);
-  $("stat-typing-blocked").textContent = String(data.typingBlocked ?? 0);
+  // Telemetry updates
+  updateTelemetry("stat-redactions-today", data.redactionsToday ?? 0);
+  updateTelemetry("stat-total-redactions", data.totalRedactions ?? 0);
+  updateTelemetry("stat-paste-blocked", data.pasteBlocked ?? 0);
+  updateTelemetry("stat-typing-blocked", data.typingBlocked ?? 0);
 
   // Protection toggle state
-  const enabled = data.enabled !== false; // default ON
+  const enabled = data.enabled !== false; 
   updateToggleUI(enabled);
 
-  // Mode label
-  const modeLabel = $("mode-label");
-  if (isEnterprise) {
-    modeLabel.textContent = "Enterprise";
-    modeLabel.classList.remove("bg-brand-500/10", "text-brand-400");
-    modeLabel.classList.add("bg-accent-500/10", "text-accent-400");
-  } else {
-    modeLabel.textContent = "Personal";
-    modeLabel.classList.remove("bg-accent-500/10", "text-accent-400");
-    modeLabel.classList.add("bg-brand-500/10", "text-brand-400");
-  }
-
-  // Enterprise-specific elements
-  const keyDisplay = $("enterprise-key-display") as HTMLParagraphElement;
-  const dashboardLink = $("enterprise-dashboard-link") as HTMLAnchorElement;
-
+  // Enterprise dashboard link
+  const dashboardLink = $("enterprise-dashboard-link");
   if (isEnterprise && data.enterpriseKey) {
-    // Mask key — show first 4 and last 4 chars
-    const key = data.enterpriseKey;
-    const masked =
-      key.length > 8
-        ? key.slice(0, 4) + "-****-" + key.slice(-4)
-        : key;
-    keyDisplay.textContent = masked;
-    keyDisplay.classList.remove("hidden");
-
-    dashboardLink.href = "http://localhost:3000"; // enterprise dashboard URL
-    dashboardLink.classList.remove("hidden");
-    dashboardLink.classList.add("flex");
+    if(dashboardLink) {
+      (dashboardLink as HTMLAnchorElement).href = "http://localhost:3000";
+      dashboardLink.classList.remove("hidden");
+      dashboardLink.classList.add("flex");
+    }
   } else {
-    keyDisplay.classList.add("hidden");
-    dashboardLink.classList.add("hidden");
-    dashboardLink.classList.remove("flex");
+    if(dashboardLink) {
+      dashboardLink.classList.add("hidden");
+      dashboardLink.classList.remove("flex");
+    }
   }
 
   showView("view-dashboard");
@@ -97,129 +125,176 @@ function renderDashboard(data: StorageData): void {
 
 function updateToggleUI(enabled: boolean): void {
   const toggle = $("protection-toggle") as HTMLButtonElement;
+  if (!toggle) return;
   const thumb = toggle.querySelector(".toggle-thumb") as HTMLSpanElement;
   const label = $("toggle-label");
   const badge = $("status-badge");
-  const iconWrap = $("toggle-icon");
+  const glow = $("toggle-card-glow");
+
+  const riskHighDot = "w-1.5 h-1.5 rounded-full bg-risk-high shadow-[0_0_6px_rgba(224,82,82,0.8)]";
+  const riskLowDot = "w-1.5 h-1.5 rounded-full bg-risk-low shadow-[0_0_6px_rgba(63,175,122,0.8)]";
 
   if (enabled) {
-    toggle.classList.remove("bg-gray-700");
-    toggle.classList.add("bg-emerald-500");
-    thumb.style.transform = "translateX(0px)";
-    thumb.style.left = "22px";
-    label.textContent = "Protection is ON";
-    badge.innerHTML = `
-      <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse-slow"></span>
-      <span class="text-[10px] font-medium text-emerald-400">Active</span>
-    `;
-    badge.classList.remove("bg-red-500/10", "border-red-500/20");
-    badge.classList.add("bg-emerald-500/10", "border-emerald-500/20");
-    iconWrap.classList.remove("bg-red-500/10");
-    iconWrap.classList.add("bg-emerald-500/10");
-    iconWrap.innerHTML = `<svg class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" /></svg>`;
+    toggle.classList.remove("inactive");
+    toggle.classList.add("active");
+    if (thumb) thumb.style.transform = "translateX(24px)";
+    if (label) {
+      label.textContent = "Shield Engaged";
+      label.className = "text-sm font-medium text-risk-low tracking-wide transition-colors duration-300";
+    }
+    if (badge) {
+      badge.innerHTML = `
+        <span class="pulse-dot ${riskLowDot} animate-pulse"></span>
+        <span class="status-text text-[9px] font-mono tracking-widest text-risk-low uppercase">ACTIVE</span>
+      `;
+      badge.className = "flex items-center gap-1.5 px-2.5 py-1 bg-dark-surface-alt border border-dark-border rounded shadow-inner transition-colors duration-300";
+    }
+    if (glow) {
+      glow.className = "absolute inset-0 bg-risk-low/5 opacity-100 transition-colors duration-500 pointer-events-none";
+    }
   } else {
-    toggle.classList.remove("bg-emerald-500");
-    toggle.classList.add("bg-gray-700");
-    thumb.style.transform = "translateX(0px)";
-    thumb.style.left = "2px";
-    label.textContent = "Protection is OFF";
-    badge.innerHTML = `
-      <span class="w-1.5 h-1.5 rounded-full bg-red-400"></span>
-      <span class="text-[10px] font-medium text-red-400">Inactive</span>
-    `;
-    badge.classList.remove("bg-emerald-500/10", "border-emerald-500/20");
-    badge.classList.add("bg-red-500/10", "border-red-500/20");
-    iconWrap.classList.remove("bg-emerald-500/10");
-    iconWrap.classList.add("bg-red-500/10");
-    iconWrap.innerHTML = `<svg class="w-4 h-4 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" /></svg>`;
+    toggle.classList.remove("active");
+    toggle.classList.add("inactive");
+    if (thumb) thumb.style.transform = "translateX(0px)";
+    if (label) {
+      label.textContent = "Shield Disabled";
+      label.className = "text-sm font-medium text-risk-high tracking-wide transition-colors duration-300";
+    }
+    if (badge) {
+      badge.innerHTML = `
+        <span class="pulse-dot ${riskHighDot} animate-pulse"></span>
+        <span class="status-text text-[9px] font-mono tracking-widest text-risk-high uppercase">OFFLINE</span>
+      `;
+      badge.className = "flex items-center gap-1.5 px-2.5 py-1 bg-risk-high/5 border border-risk-high/30 rounded shadow-inner transition-colors duration-300";
+    }
+    if (glow) {
+      glow.className = "absolute inset-0 bg-risk-high/5 opacity-100 transition-colors duration-500 pointer-events-none";
+    }
   }
 }
 
 // ── Initialization ───────────────────────────────────────
 
 document.addEventListener("DOMContentLoaded", async () => {
-  const data = await readStorage();
+  try {
+    console.log('[RakshaNetra] DOM Ready, checking storage...');
+    const data = await readStorage();
 
-  if (!data.mode) {
-    showView("view-setup");
-  } else {
-    renderDashboard(data);
+    if (!data.mode) {
+      showView("view-setup");
+    } else if (data.mode === "enterprise" && !data.enterpriseKey && data.subMode !== "request") {
+      showView("view-enterprise-key");
+    } else {
+      renderDashboard(data);
+    }
+  } catch (err) {
+    console.error('[RakshaNetra] Startup Error:', err);
   }
 
-  // ── Setup View Handlers ──
+  // ── Step 1: Landing Flow ──
 
-  $("btn-personal").addEventListener("click", async () => {
-    await writeStorage({ mode: "personal", enabled: true });
-    const updated = await readStorage();
-    renderDashboard(updated);
+  let tempMode: "local" | "enterprise" = "local";
+
+  $("btn-mode-local")?.addEventListener("click", async () => {
+    try {
+      console.log('[RakshaNetra] Activating Local Mode');
+      await writeStorage({ mode: "local", subMode: "standard", enabled: true });
+      renderDashboard(await readStorage());
+    } catch (err) {
+      console.error('[RakshaNetra] Local Mode Error:', err);
+    }
   });
 
-  $("btn-enterprise").addEventListener("click", () => {
-    showView("view-enterprise-key");
+  $("btn-mode-enterprise")?.addEventListener("click", () => {
+    try {
+      console.log('[RakshaNetra] Switching to Enterprise Auth');
+      showView("view-enterprise-key");
+    } catch (err) {
+      console.error('[RakshaNetra] Enterprise Mode Error:', err);
+    }
   });
 
-  // ── Enterprise Key View Handlers ──
+  // ── Enterprise Flow ──
 
-  $("btn-back-setup").addEventListener("click", () => {
+  $("btn-back-secondary")?.addEventListener("click", () => {
     showView("view-setup");
   });
 
-  $("btn-activate").addEventListener("click", async () => {
+  $("btn-activate")?.addEventListener("click", async () => {
     const input = $("input-enterprise-key") as HTMLInputElement;
     const error = $("enterprise-error");
+    if (!input || !error) return;
+    
     const key = input.value.trim();
 
     if (!key) {
       error.classList.remove("hidden");
-      input.classList.add("border-red-500");
+      input.classList.remove("border-dark-border", "border-b-brand-600/30", "focus:border-brand-500", "focus:border-b-brand-500");
+      input.classList.add("border-risk-high", "border-b-risk-high");
       return;
     }
 
     error.classList.add("hidden");
-    input.classList.remove("border-red-500");
-
-    await writeStorage({ mode: "enterprise", enterpriseKey: key, enabled: true });
-    const updated = await readStorage();
-    renderDashboard(updated);
+    await writeStorage({ mode: "enterprise", subMode: "key", enterpriseKey: key, enabled: true });
+    renderDashboard(await readStorage());
   });
 
-  // Clear error on input
-  ($("input-enterprise-key") as HTMLInputElement).addEventListener("input", () => {
-    $("enterprise-error").classList.add("hidden");
-    ($("input-enterprise-key") as HTMLInputElement).classList.remove("border-red-500");
-  });
-
-  // ── Dashboard Handlers ──
-
-  let currentEnabled = data.enabled !== false;
-
-  $("protection-toggle").addEventListener("click", async () => {
-    currentEnabled = !currentEnabled;
-    updateToggleUI(currentEnabled);
-    await writeStorage({ enabled: currentEnabled });
-    // Notify background script
-    chrome.runtime.sendMessage({ type: "TOGGLE_PROTECTION", enabled: currentEnabled });
-  });
-
-  // Reset button
-  $("btn-reset").addEventListener("click", async () => {
-    await new Promise<void>((resolve) => chrome.storage.local.clear(resolve));
-    showView("view-setup");
-  });
-
-  // Listen for storage changes to update stats in real-time
-  chrome.storage.onChanged.addListener((changes) => {
-    if (changes.redactionsToday) {
-      $("stat-redactions-today").textContent = String(changes.redactionsToday.newValue ?? 0);
-    }
-    if (changes.totalRedactions) {
-      $("stat-total-redactions").textContent = String(changes.totalRedactions.newValue ?? 0);
-    }
-    if (changes.pasteBlocked) {
-      $("stat-paste-blocked").textContent = String(changes.pasteBlocked.newValue ?? 0);
-    }
-    if (changes.typingBlocked) {
-      $("stat-typing-blocked").textContent = String(changes.typingBlocked.newValue ?? 0);
+  $("input-enterprise-key")?.addEventListener("input", () => {
+    $("enterprise-error")?.classList.add("hidden");
+    const input = $("input-enterprise-key") as HTMLInputElement;
+    if (input) {
+      input.classList.remove("border-risk-high", "border-b-risk-high");
+      input.classList.add("border-dark-border", "border-b-brand-600/30", "focus:border-brand-500", "focus:border-b-brand-500");
     }
   });
+
+  // ── Dashboard Interaction ──
+
+  $("protection-toggle")?.addEventListener("click", async () => {
+    const current = await readStorage();
+    const nextEnabled = !(current.enabled !== false);
+    
+    updateToggleUI(nextEnabled);
+    await writeStorage({ enabled: nextEnabled });
+    
+    if (chrome?.runtime?.sendMessage) {
+      chrome.runtime.sendMessage({ type: "TOGGLE_PROTECTION", enabled: nextEnabled });
+    }
+  });
+
+  $("btn-reset")?.addEventListener("click", async () => {
+    try {
+      console.log('[RakshaNetra] Full System Reset Initiated');
+      
+      // Clear all extension data
+      if (chrome?.storage?.local) {
+        await new Promise<void>((resolve) => chrome.storage.local.clear(resolve));
+      }
+      
+      // Reset UI telemetry counters immediately
+      const stats = ["stat-redactions-today", "stat-total-redactions", "stat-paste-blocked", "stat-typing-blocked"];
+      stats.forEach(id => {
+        const el = $(id);
+        if (el) {
+          el.innerHTML = "0";
+          el.setAttribute("data-val", "0");
+        }
+      });
+
+      // Redirect back to landing page
+      showView("view-setup");
+    } catch (err) {
+      console.error('[RakshaNetra] Reset Error:', err);
+    }
+  });
+
+  // Telemetry updates listener
+  if (chrome?.storage?.onChanged) {
+    chrome.storage.onChanged.addListener((changes) => {
+      if (changes.redactionsToday) updateTelemetry("stat-redactions-today", (changes.redactionsToday.newValue as number) ?? 0);
+      if (changes.totalRedactions) updateTelemetry("stat-total-redactions", (changes.totalRedactions.newValue as number) ?? 0);
+      if (changes.pasteBlocked) updateTelemetry("stat-paste-blocked", (changes.pasteBlocked.newValue as number) ?? 0);
+      if (changes.typingBlocked) updateTelemetry("stat-typing-blocked", (changes.typingBlocked.newValue as number) ?? 0);
+    });
+  }
 });
