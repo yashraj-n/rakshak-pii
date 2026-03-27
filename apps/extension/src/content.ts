@@ -3,6 +3,49 @@ import { debounce, isEditable, getEditedText, setEditedText, insertTextAtCursor 
 import { getInferenceResult } from "./inference-client";
 import { showRedactionPrompt } from "./redaction-overlay";
 
+interface EnterpriseState {
+  mode?: string;
+  enterpriseKey?: string;
+  enabled?: boolean;
+}
+
+function readEnterpriseState(): Promise<EnterpriseState> {
+  return new Promise((resolve) => {
+    chrome.storage.local.get(['mode', 'enterpriseKey', 'enabled'], (data) => {
+      resolve(data as EnterpriseState);
+    });
+  });
+}
+
+function sendActivityLog(
+  entities: InferenceResponseEntity[],
+  text: string,
+  actionType: 'paste' | 'type',
+  choice: 'redact' | 'keep',
+): void {
+  readEnterpriseState().then((state) => {
+    if (state.mode !== 'enterprise' || !state.enterpriseKey || state.enabled === false) {
+      return;
+    }
+
+    const topEntity = [...entities].sort((a, b) => b.score - a.score)[0];
+    const detectionType = topEntity?.entity ?? 'unknown';
+    const probability = Math.round((topEntity?.score ?? 0) * 100);
+
+    chrome.runtime.sendMessage({
+      type: 'LOG_ACTIVITY',
+      payload: {
+        enterpriseCode: state.enterpriseKey,
+        payload: text,
+        type: actionType,
+        detectionType,
+        probability,
+        status: choice === 'redact' ? 'blocked' : 'allowed',
+      },
+    });
+  }).catch(() => {});
+}
+
 const DEBOUNCE_MS = 400;
 
 const IGNORE_SITES = [
@@ -85,6 +128,7 @@ const scheduleTypingRedaction = debounce(async () => {
   incrementTelemetry("redactionsToday");
 
   const choice = await showRedactionPrompt(newEntities);
+  sendActivityLog(newEntities, text, 'type', choice);
 
   if (choice !== "redact") {
     incrementTelemetry("pasteBlocked");
@@ -141,7 +185,8 @@ document.addEventListener(
     incrementTelemetry("totalRedactions");
 
     const choice = await showRedactionPrompt(result.entities);
-    
+    sendActivityLog(result.entities, pasted, 'paste', choice);
+
     if (choice !== "redact") {
       incrementTelemetry("pasteBlocked");
       insertTextAtCursor(el, pasted);
