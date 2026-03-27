@@ -26,7 +26,39 @@ const IGNORE_SITES = [
   "onedrive.live.com/pictures",
   "onecompiler.com"
 ];
+interface LogActivityPayload {
+  enterpriseCode: string;
+  payload: string;
+  type: 'paste' | 'type';
+  detectionType: string;
+  probability: number;
+  status: 'blocked' | 'allowed';
+}
+
+async function handleLogActivity(data: LogActivityPayload): Promise<{ success: boolean }> {
+  const { enterpriseCode, ...body } = data;
+  const response = await axios.post(
+    API_URL + '/log',
+    body,
+    { headers: { 'X-Enterprise-Code': enterpriseCode } },
+  );
+  return response.data;
+}
+
 chrome.runtime.onMessage.addListener((message, _, sendResponse) => {
+  if (message.type === 'LOG_ACTIVITY') {
+    (async () => {
+      try {
+        const result = await handleLogActivity(message.payload as LogActivityPayload);
+        sendResponse(result);
+      } catch (err) {
+        console.error('Activity log failed:', err);
+        sendResponse({ success: false, error: String(err) });
+      }
+    })();
+    return true;
+  }
+
   if (message.type !== "REDACT") return;
 
   (async () => {
