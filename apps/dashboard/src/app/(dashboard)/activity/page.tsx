@@ -1,190 +1,245 @@
 "use client";
 
 import React, { useState } from "react";
-import { ActivityFeed, type ActivityItem } from "@/components/dashboard/ActivityFeed";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Button } from "@/components/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Calendar } from "@/components/ui/calendar";
-import { CalendarIcon, Filter } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const allActivities: ActivityItem[] = [
+type RiskLevel = "HIGH" | "MEDIUM" | "LOW";
+
+interface ThreatActivity {
+  id: string;
+  employeeName: string;
+  employeeInitials: string;
+  action: string;
+  detectionType: string;
+  riskLevel: RiskLevel;
+  status: "Blocked" | "Allowed";
+  time: string;
+  payload: string;
+  riskScore: number;
+  protocol: string;
+}
+
+const mockActivities: ThreatActivity[] = [
   {
     id: "1",
     employeeName: "Sarah Chen",
     employeeInitials: "SC",
-    timestamp: "Today, 2:34 PM",
-    type: "paste",
-    originalText: "My SSN is 123-45-6789 and email sarah@personal.com",
-    redactedText: "My SSN is [REDACTED] and email [REDACTED]",
+    action: "Paste",
+    detectionType: "SSN / Contact Info",
+    riskLevel: "HIGH",
+    status: "Blocked",
+    time: "Today, 2:34 PM",
+    payload: "My SSN is [REDACTED] and email [REDACTED]",
+    riskScore: 92,
+    protocol: "SSN / CONTACT INFO_PATTERN_MATCH",
   },
   {
     id: "2",
     employeeName: "James Wilson",
     employeeInitials: "JW",
-    timestamp: "Today, 2:26 PM",
-    type: "typing",
-    originalText: "Credit card: 4111-1111-1111-1111",
-    redactedText: "Credit card: [REDACTED]",
+    action: "Typing",
+    detectionType: "Financial (PCI)",
+    riskLevel: "HIGH",
+    status: "Blocked",
+    time: "Today, 2:26 PM",
+    payload: "Credit card: [REDACTED] ends in 4921",
+    riskScore: 88,
+    protocol: "PCI_DSS_CREDIT_CARD_MATCH",
   },
   {
     id: "3",
     employeeName: "Priya Patel",
     employeeInitials: "PP",
-    timestamp: "Today, 2:19 PM",
-    type: "paste",
-    originalText: "Contact at +1-555-0123 or priya@gmail.com",
-    redactedText: "Contact at [REDACTED] or [REDACTED]",
+    action: "Paste",
+    detectionType: "Personal Contact",
+    riskLevel: "LOW",
+    status: "Allowed",
+    time: "Today, 2:19 PM",
+    payload: "Contact at [REDACTED] or [REDACTED]",
+    riskScore: 15,
+    protocol: "CONTACT_INFO_STANDARD",
   },
   {
     id: "4",
     employeeName: "Marcus Brown",
     employeeInitials: "MB",
-    timestamp: "Today, 2:02 PM",
-    type: "typing",
-    originalText: "License number D1234567",
-    redactedText: "License number [REDACTED]",
-  },
-  {
-    id: "5",
-    employeeName: "Emily Zhao",
-    employeeInitials: "EZ",
-    timestamp: "Today, 1:45 PM",
-    type: "paste",
-    originalText: "1234 Oak Street, Apt 5B, New York, NY 10001",
-    redactedText: "[REDACTED]",
-  },
-  {
-    id: "6",
-    employeeName: "Sarah Chen",
-    employeeInitials: "SC",
-    timestamp: "Today, 1:30 PM",
-    type: "typing",
-    originalText: "My passport number is AB1234567",
-    redactedText: "My passport number is [REDACTED]",
-  },
-  {
-    id: "7",
-    employeeName: "James Wilson",
-    employeeInitials: "JW",
-    timestamp: "Today, 12:55 PM",
-    type: "paste",
-    originalText: "Bank account: 12345678901234, routing: 021000021",
-    redactedText: "Bank account: [REDACTED], routing: [REDACTED]",
-  },
-  {
-    id: "8",
-    employeeName: "Priya Patel",
-    employeeInitials: "PP",
-    timestamp: "Yesterday, 5:40 PM",
-    type: "paste",
-    originalText: "DOB: 03/15/1990, SSN: 987-65-4321",
-    redactedText: "DOB: [REDACTED], SSN: [REDACTED]",
+    action: "Typing",
+    detectionType: "Driver License",
+    riskLevel: "MEDIUM",
+    status: "Blocked",
+    time: "Today, 2:02 PM",
+    payload: "License DL-[REDACTED]",
+    riskScore: 65,
+    protocol: "DMV_LICENSE_PATTERN",
   },
 ];
 
-const employees = [
-  { id: "all", name: "All Employees" },
-  { id: "SC", name: "Sarah Chen" },
-  { id: "JW", name: "James Wilson" },
-  { id: "PP", name: "Priya Patel" },
-  { id: "MB", name: "Marcus Brown" },
-  { id: "EZ", name: "Emily Zhao" },
-];
+const RiskBadge = ({ riskLevel }: { riskLevel: RiskLevel }) => {
+  const styles = {
+    HIGH: "text-red-500 bg-red-500/10 border-red-500/20",
+    MEDIUM: "text-orange-500 bg-orange-500/10 border-orange-500/20",
+    LOW: "text-blue-500 bg-blue-500/10 border-blue-500/20",
+  };
+  return (
+    <span className={cn("px-2 py-0.5 text-xs font-bold border rounded uppercase", styles[riskLevel])}>
+      {riskLevel}
+    </span>
+  );
+};
+
+const StatusDot = ({ status }: { status: "Blocked" | "Allowed" }) => {
+  const color = status === "Blocked" ? "bg-red-500" : "bg-green-500";
+  return (
+    <div className="flex items-center gap-2">
+      <div className={cn("w-1.5 h-1.5 rounded-full", color)} />
+      <span className="font-medium text-on-surface">{status}</span>
+    </div>
+  );
+};
 
 export default function ActivityPage() {
-  const [selectedEmployee, setSelectedEmployee] = useState("all");
-  const [date, setDate] = useState<Date | undefined>(undefined);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
 
-  const filtered =
-    selectedEmployee === "all"
-      ? allActivities
-      : allActivities.filter(
-          (a) => a.employeeInitials === selectedEmployee
-        );
+  const toggleExpand = (id: string) => {
+    setExpandedId(expandedId === id ? null : id);
+  };
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-foreground">Employee Activity</h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          Monitor and review PII redaction events across your organization
-        </p>
+    <div className="px-8 py-6 space-y-6 w-full font-sans">
+      {/* Header area structured like the Security Dashboard UI */}
+      <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-4 mb-8">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-on-surface">Enterprise Threat Logs</h1>
+          <p className="text-sm text-on-surface-variant mt-1.5">
+            Monitor and review data leakage attempts and redaction events across environments.
+          </p>
+        </div>
       </div>
 
-      {/* Filter bar */}
-      <div className="flex flex-wrap items-center gap-3 p-4 rounded-xl border border-border bg-card">
-        <Filter className="w-4 h-4 text-muted-foreground" />
-        <Select
-          value={selectedEmployee}
-          onValueChange={(v) => setSelectedEmployee(v ?? "all")}
-        >
-          <SelectTrigger className="w-[200px] bg-muted/30 border-border">
-            <SelectValue placeholder="Filter by employee" />
-          </SelectTrigger>
-          <SelectContent className="bg-card border-border">
-            {employees.map((emp) => (
-              <SelectItem key={emp.id} value={emp.id}>
-                {emp.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+      {/* Filter Bar */}
+      <div className="flex items-center gap-3 p-1">
+        <button className="flex items-center justify-between bg-surface-container-low border border-outline-variant/20 px-3 py-2 rounded-lg text-sm w-48 hover:bg-surface-container transition-colors">
+          <div className="flex items-center gap-2 text-on-surface-variant">
+            <span className="material-symbols-outlined text-[18px]">filter_alt</span>
+            <span>all</span>
+          </div>
+          <span className="material-symbols-outlined text-[18px]">keyboard_arrow_down</span>
+        </button>
 
-        <Popover>
-          <PopoverTrigger render={
-            <Button
-              variant="outline"
-              className={cn(
-                "w-[200px] justify-start text-left font-normal bg-muted/30 border-border",
-                !date && "text-muted-foreground"
-              )}
-            >
-              <CalendarIcon className="mr-2 h-4 w-4" />
-              {date
-                ? date.toLocaleDateString("en-US", {
-                    year: "numeric",
-                    month: "short",
-                    day: "numeric",
-                  })
-                : "Pick a date"}
-            </Button>
-          } />
-          <PopoverContent className="w-auto p-0 bg-card border-border" align="start">
-            <Calendar
-              mode="single"
-              selected={date}
-              onSelect={setDate}
-              initialFocus
-            />
-          </PopoverContent>
-        </Popover>
-
-        {(selectedEmployee !== "all" || date) && (
-          <Button
-            variant="ghost"
-            size="sm"
-            className="text-muted-foreground hover:text-foreground"
-            onClick={() => {
-              setSelectedEmployee("all");
-              setDate(undefined);
-            }}
-          >
-            Clear filters
-          </Button>
-        )}
+        <button className="flex items-center gap-2 bg-surface-container-low border border-outline-variant/20 px-3 py-2 rounded-lg text-sm text-on-surface-variant hover:bg-surface-container transition-colors">
+          <span className="material-symbols-outlined text-[18px]">calendar_today</span>
+          <span>Select incident date</span>
+        </button>
       </div>
 
-      {/* Feed */}
-      <ActivityFeed activities={filtered} />
+      {/* Table Structure */}
+      <div className="mt-4">
+        {/* Table Header */}
+        <div className="grid grid-cols-[3fr_1.5fr_2fr_1.5fr_1.5fr_1.5fr] gap-4 px-6 py-3 text-xs font-bold text-on-surface-variant uppercase tracking-wider border-b border-outline-variant/20">
+          <div>USER</div>
+          <div>ACTION</div>
+          <div>DETECTION TYPE</div>
+          <div>RISK LEVEL</div>
+          <div>STATUS</div>
+          <div>TIME</div>
+        </div>
+
+        {/* Table Body */}
+        <div className="flex flex-col">
+          {mockActivities.map((activity) => {
+            const isExpanded = expandedId === activity.id;
+            const borderColor = 
+              activity.riskLevel === "HIGH" ? "border-red-500" :
+              activity.riskLevel === "MEDIUM" ? "border-orange-500" :
+              "border-blue-500";
+
+            return (
+              <div 
+                key={activity.id}
+                className={cn(
+                  "border-l-4 group transition-colors",
+                  borderColor,
+                  isExpanded ? "bg-surface-container" : "border-b border-outline-variant/5 hover:bg-surface-container-low/50"
+                )}
+              >
+                {/* Main Row */}
+                <div 
+                  className="grid grid-cols-[3fr_1.5fr_2fr_1.5fr_1.5fr_1.5fr] gap-4 px-6 py-4 items-center text-sm cursor-pointer"
+                  onClick={() => toggleExpand(activity.id)}
+                >
+                  {/* USER */}
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded bg-surface-container-high flex items-center justify-center text-xs font-bold text-on-surface">
+                      {activity.employeeInitials}
+                    </div>
+                    <span className="font-semibold text-on-surface">{activity.employeeName}</span>
+                  </div>
+                  
+                  {/* ACTION */}
+                  <div className="text-on-surface-variant">{activity.action}</div>
+                  
+                  {/* DETECTION TYPE */}
+                  <div className="text-on-surface-variant">{activity.detectionType}</div>
+                  
+                  {/* RISK LEVEL */}
+                  <div><RiskBadge riskLevel={activity.riskLevel} /></div>
+                  
+                  {/* STATUS */}
+                  <div><StatusDot status={activity.status} /></div>
+                  
+                  {/* TIME */}
+                  <div className="text-on-surface-variant">{activity.time}</div>
+                </div>
+
+                {/* Expanded Details Section */}
+                {isExpanded && (
+                  <div className="px-6 pb-6 pt-2">
+                    <div className="bg-surface-container-lowest border border-outline-variant/10 rounded-lg p-5 flex flex-col md:flex-row gap-8">
+                      {/* Payload Section */}
+                      <div className="flex-1 space-y-2">
+                        <div className="text-xs font-bold text-on-surface-variant uppercase tracking-wider">CAPTURED DATA PAYLOAD</div>
+                        <div className="font-mono text-sm bg-surface-container-low p-4 rounded border border-outline-variant/10 text-on-surface-variant break-all">
+                          {/* Rendering the text with a [REDACTED] highlighter style */}
+                          {activity.payload.split("[REDACTED]").map((segment, i, arr) => (
+                            <React.Fragment key={i}>
+                              {segment}
+                              {i !== arr.length - 1 && (
+                                <span className="inline-block bg-primary/20 text-primary px-1.5 py-0.5 rounded text-xs font-bold mx-1 align-middle">[REDACTED]</span>
+                              )}
+                            </React.Fragment>
+                          ))}
+                        </div>
+                      </div>
+                      
+                      {/* Assessment Section */}
+                      <div className="md:w-64 space-y-6">
+                        <div className="space-y-1">
+                          <div className="text-xs font-bold text-on-surface-variant uppercase tracking-wider">RISK ASSESSMENT</div>
+                          <div className={cn(
+                            "text-3xl font-bold tracking-tighter", 
+                            activity.riskLevel === "HIGH" ? "text-red-500" :
+                            activity.riskLevel === "MEDIUM" ? "text-orange-500" :
+                            "text-blue-500"
+                          )}>
+                            {activity.riskScore}/<span className="text-on-surface-variant/50">100</span>
+                          </div>
+                        </div>
+                        
+                        <div className="space-y-1">
+                          <div className="text-xs font-bold text-on-surface-variant uppercase tracking-wider">DETECTION PROTOCOL</div>
+                          <div className="text-xs font-bold text-on-surface uppercase opacity-80 break-words">
+                            {activity.protocol}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 }

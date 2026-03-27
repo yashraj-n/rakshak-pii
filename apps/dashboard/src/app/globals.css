@@ -1,7 +1,7 @@
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap');
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -96,6 +96,58 @@
     0% { opacity: 0; filter: blur(10px); }
     100% { opacity: 1; filter: blur(0px); }
   }
+
+  /* Stitch Design System Colors */
+  --color-on-error-container: #fef2f2;
+  --color-on-secondary-container: #fff7ed;
+  --color-secondary-fixed-dim: #fdba74;
+  --color-on-tertiary-fixed: #000000;
+  --color-on-primary-fixed: #000000;
+  --color-on-tertiary: #064e3b;
+  --color-surface-bright: #2c2c2c;
+  --color-primary-fixed: #60a5fa;
+  --color-on-error: #450a0a;
+  --color-tertiary-fixed-dim: #4ade80;
+  --color-error-dim: #f87171;
+  --color-inverse-on-surface: #f4f4f5;
+  --color-outline: #52525b;
+  --color-surface-tint: #3b82f6;
+  --color-on-background: #f4f4f5;
+  --color-on-secondary-fixed-variant: #7c2d12;
+  --color-surface-container-lowest: #000000;
+  --color-surface-container-highest: #52525b;
+  --color-on-primary-fixed-variant: #1e3a8a;
+  --color-tertiary-fixed: #22c55e;
+  --color-on-primary-container: #eff6ff;
+  --color-surface: #121212;
+  --color-on-surface-variant: #a1a1aa;
+  --color-secondary-container: #c2410c;
+  --color-tertiary: #22c55e;
+  --color-on-secondary-fixed: #431407;
+  --color-surface-variant: #27272a;
+  --color-error: #ef4444;
+  --color-tertiary-container: #15803d;
+  --color-surface-dim: #09090b;
+  --color-on-tertiary-fixed-variant: #064e3b;
+  --color-tertiary-dim: #4ade80;
+  --color-primary-container: #1d4ed8;
+  --color-surface-container: #18181b;
+  --color-on-surface: #f4f4f5;
+  --color-on-secondary: #ffedd5;
+  --color-on-tertiary-container: #f0fdf4;
+  --color-on-primary: #bfdbfe;
+  --color-primary: #3b82f6;
+  --color-surface-container-high: #3f3f46;
+  --color-surface-container-low: #18181b;
+  --color-secondary-fixed: #fed7aa;
+  --color-primary-fixed-dim: #60a5fa;
+  --color-secondary: #f97316;
+  --color-secondary-dim: #fb923c;
+  --color-inverse-surface: #e4e4e7;
+  --color-outline-variant: #3f3f46;
+  --color-error-container: #991b1b;
+  --color-inverse-primary: #1e3a8a;
+  --color-primary-dim: #3b82f6;
 }
 
 :root {
@@ -144,3 +196,18 @@
     @apply font-sans;
   }
 }
+
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  display: inline-block;
+  line-height: 1;
+}
+
+.glass-header {
+  background: rgba(6, 14, 32, 0.6);
+  backdrop-filter: blur(24px);
+}
+
+.status-glow {
+  box-shadow: inset 0 0 4px rgba(192, 193, 255, 0.2);
+}
