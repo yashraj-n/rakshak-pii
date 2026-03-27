@@ -9,6 +9,95 @@ export type EntityToken = {
 
 const MAX_INDEX_GAP = 6;
 
+type RegexRule = {
+  pattern: RegExp;
+  entity: string;
+  score?: number;
+};
+
+const REGEX_RULES: RegexRule[] = [
+  {
+    pattern: /\b[A-Z]{5}[0-9]{4}[A-Z]\b/gi,
+    entity: 'PANCARD',
+  },
+  {
+    pattern: /\bsk-ant-(?:api\d{2}-)?[A-Za-z0-9_-]{20,}\b/gi,
+    entity: 'API_KEY_ANTHROPIC',
+  },
+  {
+    pattern: /\bgsk_[A-Za-z0-9]{20,}\b/g,
+    entity: 'API_KEY_GROQ',
+  },
+  {
+    pattern: /\bsk-(?:proj-|live-|test-)?[A-Za-z0-9_-]{20,}\b/gi,
+    entity: 'API_KEY_OPENAI',
+  },
+  {
+    pattern: /\b(?:sk|pk|rk)_(?:live|test)_[A-Za-z0-9]{16,}\b/g,
+    entity: 'API_KEY_STRIPE',
+  },
+  {
+    pattern: /\bAIza[0-9A-Za-z_-]{20,}\b/g,
+    entity: 'API_KEY_GOOGLE',
+  },
+  {
+    pattern: /\b(?:AKIA|ASIA|AIDA|AROA)[A-Z0-9]{16}\b/g,
+    entity: 'API_KEY_AWS_ACCESS',
+  },
+  {
+    pattern: /\bgh[pousr]_[A-Za-z0-9]{36}\b/g,
+    entity: 'API_KEY_GITHUB',
+  },
+  {
+    pattern: /\bglpat-[A-Za-z0-9_-]{20,}\b/g,
+    entity: 'API_KEY_GITLAB',
+  },
+  {
+    pattern: /\bxox[baprs]-[A-Za-z0-9-]{10,}\b/g,
+    entity: 'API_KEY_SLACK',
+  },
+  {
+    pattern: /\b(?:NRAK|NRSP|NROS)-[A-Za-z0-9]{20,}\b/g,
+    entity: 'API_KEY_NPM',
+  },
+  {
+    pattern: /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/g,
+    entity: 'JWT_TOKEN',
+  },
+  {
+    pattern:
+      /\b(?:(?:10|127)(?:\.(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}|169\.254(?:\.(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){2}|192\.168(?:\.(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){2}|172\.(?:1[6-9]|2\d|3[0-1])(?:\.(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){2})\b/g,
+    entity: 'IPV4_INTERNAL',
+  },
+  {
+    pattern:
+      /\b(?!(?:10|127)\.)(?!(?:169\.254)\.)(?!(?:192\.168)\.)(?!(?:172\.(?:1[6-9]|2\d|3[0-1]))\.)(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(?:\.(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}\b/g,
+    entity: 'IPV4_EXTERNAL',
+  },
+  {
+    pattern: /\b(?:fc|fd)[0-9a-f]{2}:[0-9a-f:]{2,}\b/gi,
+    entity: 'IPV6_INTERNAL',
+  },
+  {
+    pattern: /\bfe[89ab][0-9a-f]:[0-9a-f:]{2,}\b/gi,
+    entity: 'IPV6_INTERNAL',
+  },
+  {
+    pattern: /\b::1\b/g,
+    entity: 'IPV6_INTERNAL',
+  },
+  {
+    pattern:
+      /\b(?!(?:fc|fd)[0-9a-f]{2}:)(?!fe[89ab][0-9a-f]:)(?!::1\b)(?:[0-9a-f]{1,4}:){2,7}[0-9a-f]{1,4}\b/gi,
+    entity: 'IPV6_EXTERNAL',
+  },
+  {
+    pattern:
+      /\b(?:api[_-]?key|token|secret)[\s:=]{1,5}[A-Za-z0-9_\-]{20,}\b/gi,
+    entity: 'API_KEY_GENERIC',
+  },
+];
+
 type EntityGroup = {
   label: string;
   words: string[];
@@ -136,6 +225,56 @@ function collectSpans(text: string, groups: EntityGroup[]): Span[] {
   return spans;
 }
 
+function toGlobalRegExp(re: RegExp): RegExp {
+  const flags = re.flags.includes('g') ? re.flags : `${re.flags}g`;
+  return new RegExp(re.source, flags);
+}
+
+function collectRegexRuleSpans(text: string, rules: RegexRule[]): Span[] {
+  const spans: Span[] = [];
+
+  for (const rule of rules) {
+    const re = toGlobalRegExp(rule.pattern);
+
+    let match: RegExpExecArray | null = re.exec(text);
+    while (match) {
+      const matched = match[0];
+      if (matched.length > 0 && match.index >= 0) {
+        spans.push({
+          start: match.index,
+          end: match.index + matched.length,
+          label: rule.entity,
+          avgScore: rule.score ?? 1,
+        });
+      }
+
+      if (matched.length === 0) {
+        re.lastIndex += 1;
+      }
+      match = re.exec(text);
+    }
+  }
+
+  return spans;
+}
+
+function overlaps(a: Span, b: Span): boolean {
+  return a.start < b.end && b.start < a.end;
+}
+
+function mergeNonOverlappingSpans(primary: Span[], secondary: Span[]): Span[] {
+  const merged: Span[] = [...primary];
+
+  for (const span of secondary) {
+    const hasOverlap = merged.some((existing) => overlaps(existing, span));
+    if (!hasOverlap) {
+      merged.push(span);
+    }
+  }
+
+  return merged;
+}
+
 function applySpans(text: string, spans: Span[]): string {
   const byStartDesc = [...spans].sort((a, b) => b.start - a.start);
   let out = text;
@@ -160,7 +299,9 @@ export function classifyAndLocate(
   tokens: EntityToken[],
 ): { redacted: string; entities: InferenceResponseEntity[] } {
   const groups = groupEntityTokens(tokens);
-  const spans = collectSpans(text, groups);
+  const entitySpans = collectSpans(text, groups);
+  const regexSpans = collectRegexRuleSpans(text, REGEX_RULES);
+  const spans = mergeNonOverlappingSpans(regexSpans, entitySpans);
   return {
     redacted: applySpans(text, spans),
     entities: spansToEntities(text, spans),
