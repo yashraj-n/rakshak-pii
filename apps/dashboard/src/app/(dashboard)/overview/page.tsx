@@ -153,7 +153,7 @@ function computeOverviewKpis(logs: ActivityLog[], employeeCount: number) {
 function computeRiskDistribution(logs: ActivityLog[]) {
   const counts: Record<RiskLevel, number> = { HIGH: 0, MEDIUM: 0, LOW: 0 };
   for (const log of logs) {
-    counts[computeRiskLevel(log.probability)]++;
+    counts[computeRiskLevel(log.detectionType)]++;
   }
   const total = logs.length || 1;
   return {
@@ -267,7 +267,7 @@ export default function OverviewPage() {
                       </tr>
                     ) : (
                       recentLogs.map((log) => {
-                        const risk = computeRiskLevel(log.probability);
+                        const risk = computeRiskLevel(log.detectionType);
                         const riskColor = RISK_COLORS[risk];
                         const name = log.employee?.name ?? 'Unknown';
                         const statusColor = log.status === 'blocked' ? '#E05252' : '#3FAF7A';

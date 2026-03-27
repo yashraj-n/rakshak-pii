@@ -35,6 +35,8 @@ export interface CurrentUser {
   fullName: string;
   company: string;
   isVerified: boolean;
+  reportEmails: string[];
+  redactionSensitivity: string;
   createdAt: string;
 }
 
