@@ -28,9 +28,9 @@ function sendActivityLog(
       return;
     }
 
-    const topEntity = [...entities].sort((a, b) => b.score - a.score)[0];
-    const detectionType = topEntity?.entity ?? 'unknown';
-    const probability = Math.round((topEntity?.score ?? 0) * 100);
+    const detectionType = [...new Set(entities.map((e) => e.entity))];
+    const avgScore = entities.reduce((sum, e) => sum + e.score, 0) / entities.length;
+    const probability = Math.round(avgScore * 100);
 
     chrome.runtime.sendMessage({
       type: 'LOG_ACTIVITY',

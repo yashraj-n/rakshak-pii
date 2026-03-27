@@ -14,6 +14,7 @@ model User {
   fullName    String
   company     String
   isVerified  Boolean  @default(false)
+  reportEmails String[]
   verifyToken String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -36,11 +37,10 @@ model ActivityLog {
   employeeId String @db.ObjectId
   payload    String
 
-  /// PII ///
-  type          String // paste | type
-  detectionType String // SSN | Credit Card | etc.
-  probability   Int // 0-100
-  status        String // blocked | allowed
+  type          String
+  detectionType String[]
+  probability   Int
+  status        String
 
   createdAt DateTime @default(now())
 }
