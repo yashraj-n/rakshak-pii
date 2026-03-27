@@ -5,6 +5,36 @@ import { showRedactionPrompt } from "./redaction-overlay";
 
 const DEBOUNCE_MS = 400;
 
+const IGNORE_SITES = [
+  'docs.google.com',
+  'mail.google.com',
+  'calendar.google.com',
+  'drive.google.com',
+  'photos.google.com',
+  'docs.microsoft.com',
+  'outlook.com',
+  'calendar.microsoft.com',
+  'drive.microsoft.com',
+  'photos.microsoft.com',
+  'onedrive.com',
+  'onedrive.live.com',
+  'onedrive.live.com/photos',
+  'onedrive.live.com/documents',
+  'onedrive.live.com/videos',
+  'onedrive.live.com/music',
+  'onedrive.live.com/pictures',
+  'onecompiler.com',
+];
+
+function isIgnoredSiteUrl(url: string): boolean {
+  return IGNORE_SITES.some((site) => url.includes(site));
+}
+
+function shouldBypassRedaction(): boolean {
+  return isIgnoredSiteUrl(window.location.href);
+}
+
+
 let applyingRedaction = false;
 let redactionTarget: HTMLElement | null = null;
 const dismissedKeys = new Set<string>();
@@ -63,6 +93,9 @@ const scheduleTypingRedaction = debounce(async () => {
 }, DEBOUNCE_MS);
 
 document.addEventListener("input", (event) => {
+  if (shouldBypassRedaction()) {
+    return;
+  }
   if (!isEditable(event.target) || applyingRedaction) return;
   redactionTarget = event.target;
   scheduleTypingRedaction();
@@ -71,15 +104,22 @@ document.addEventListener("input", (event) => {
 document.addEventListener(
   "paste",
   async (event) => {
+    if (shouldBypassRedaction()) {
+      return;
+    }
     const pasted =
       event.clipboardData?.getData("text/plain") ??
       event.clipboardData?.getData("text") ??
       "";
 
+    const el = event.target as HTMLElement;
+    if (!isEditable(el)) {
+      return;
+    }
+
     event.preventDefault();
     event.stopImmediatePropagation();
 
-    const el = event.target as HTMLElement;
     const result = await getInferenceResult(pasted, "paste");
 
     if (!result || result.entities.length === 0) {
