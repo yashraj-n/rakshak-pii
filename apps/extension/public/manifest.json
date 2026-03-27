@@ -1,9 +1,20 @@
 {
     "manifest_version": 3,
-    "name": "Cipathon Extension",
-    "version": "1.0",
+    "name": "RakshaNetra",
+    "version": "2.1.0",
+    "description": "SOC Protection Engine — Real-time PII shielding",
+    "icons": {
+      "16": "icon-16.png",
+      "48": "icon-48.png",
+      "128": "icon-128.png"
+    },
     "action": {
-      "default_popup": "popup.html"
+      "default_popup": "popup.html",
+      "default_icon": {
+        "16": "icon-16.png",
+        "48": "icon-48.png",
+        "128": "icon-128.png"
+      }
     },
     "background": {
       "service_worker": "background.js"

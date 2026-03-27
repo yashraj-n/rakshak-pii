@@ -4,254 +4,214 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cipathon Guard</title>
+  <title>RakshaNetra / SOC</title>
   <link rel="stylesheet" href="tailwind.css" />
 </head>
 
-<body class="bg-gray-950 text-white">
-  <div id="app">
-    <!-- ====== VIEW: SETUP ====== -->
-    <div id="view-setup" class="view">
-      <!-- Animated gradient strip -->
-      <div class="gradient-strip h-1.5 w-full"></div>
+<body class="bg-dark-bg text-text-primary antialiased relative">
+  <!-- Global Vignette Overlay -->
+  <div class="vignette-overlay"></div>
 
-      <div class="px-5 pt-6 pb-5 animate-fade-in">
+  <div id="app" class="relative z-10 w-full h-full min-h-[480px] flex flex-col justify-start">
+
+    <!-- ====== VIEW 1: LANDING ====== -->
+    <div id="view-setup" class="view w-full h-full min-h-[480px] relative overflow-hidden flex-col pt-8">
+      <!-- Animated Background Grid -->
+      <div class="absolute inset-0 bg-cyber-grid animate-grid-pan opacity-50 z-0 mask-image-bottom-fade" style="-webkit-mask-image: linear-gradient(to bottom, black 0%, transparent 100%); mask-image: linear-gradient(to bottom, black 0%, transparent 100%);"></div>
+
+      <div class="px-5 pb-5 z-10 flex flex-col items-center justify-center h-full relative">
         <!-- Logo + Title -->
-        <div class="flex items-center gap-3 mb-5">
-          <div
-            class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-accent-500 flex items-center justify-center shadow-lg shadow-brand-500/30">
-            <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+        <div class="flex flex-col items-center gap-5 mb-10">
+          <div class="relative w-28 h-28 flex items-center justify-center">
+            <div class="absolute inset-0 bg-brand-500 rounded-full blur-2xl opacity-15 animate-pulse-glow"></div>
+            <svg id="landing-shield" class="w-20 h-20 text-brand-500 drop-shadow-[0_0_12px_rgba(212,175,55,0.5)] transition-transform duration-300 hover:scale-110 cursor-pointer" fill="none" viewBox="0 0 48 48" stroke="currentColor" stroke-width="1.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M24 4C14 4 6 8 6 8v14c0 11.046 9 20 18 22 9-1.954 18-10.954 18-22V8s-8-4-18-4z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16 22c0 0 4-5 8-5s8 5 8 5-4 5-8 5-8-5-8-5z"/>
+              <circle cx="24" cy="22" r="2.5" fill="currentColor" />
             </svg>
           </div>
-          <div>
-            <h1 class="text-lg font-bold text-white tracking-tight">Cipathon Guard</h1>
-            <p class="text-xs text-gray-400">Intelligent PII Protection</p>
+          <h1 class="text-2xl font-medium text-text-primary tracking-wide">RakshaNetra</h1>
+        </div>
+
+        <!-- Single option -->
+        <button id="btn-mode-local" class="glass-card text-left rounded-xl p-5 w-full focus:outline-none focus:ring-1 focus:ring-brand-500/50 group relative overflow-hidden mb-4">
+          <div class="absolute right-0 top-0 bottom-0 w-1 bg-brand-500 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+          <div class="flex items-center gap-4">
+            <div class="w-11 h-11 rounded-lg shadow-inner bg-dark-surface-alt border border-dark-border flex items-center justify-center">
+              <svg class="w-5 h-5 text-brand-500 group-hover:text-brand-400 transition-colors" fill="none" viewBox="0 0 48 48" stroke="currentColor" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M24 4C14 4 6 8 6 8v14c0 11.046 9 20 18 22 9-1.954 18-10.954 18-22V8s-8-4-18-4z"/>
+                <circle cx="24" cy="22" r="3" fill="currentColor" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-sm font-medium text-text-primary mb-0.5 group-hover:text-brand-400 transition-colors">Local End-User</h3>
+              <p class="text-[11px] text-text-secondary">Self-managed perimeter defense</p>
+            </div>
           </div>
-        </div>
+        </button>
 
-        <!-- Subtitle -->
-        <p class="text-sm text-gray-300 mb-5">How will you be using this extension?</p>
-
-        <!-- Cards -->
-        <div class="grid grid-cols-2 gap-3">
-          <!-- Personal Card -->
-          <button id="btn-personal"
-            class="card-hover text-left bg-gray-900 border border-gray-800 rounded-2xl p-4 hover:border-brand-500/50 focus:outline-none focus:ring-2 focus:ring-brand-500/40">
-            <div class="w-9 h-9 rounded-lg bg-brand-500/10 flex items-center justify-center mb-3">
-              <svg class="w-5 h-5 text-brand-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-                stroke-width="1.5">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+        <button id="btn-mode-enterprise" class="glass-card text-left rounded-xl p-5 w-full focus:outline-none focus:ring-1 focus:ring-brand-500/50 group relative overflow-hidden">
+          <div class="absolute right-0 top-0 bottom-0 w-1 bg-brand-500 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+          <div class="flex items-center gap-4">
+            <div class="w-11 h-11 rounded-lg shadow-inner bg-dark-surface-alt border border-dark-border flex items-center justify-center">
+              <svg class="w-5 h-5 text-text-primary group-hover:text-brand-400 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" />
               </svg>
             </div>
-            <h3 class="text-sm font-semibold text-white mb-1">Personal</h3>
-            <p class="text-xs text-gray-400 mb-3 leading-relaxed">Protect your data on personal devices</p>
-            <span class="inline-flex items-center text-xs font-medium text-brand-400">
-              Get Started
-              <svg class="w-3.5 h-3.5 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-              </svg>
-            </span>
-          </button>
-
-          <!-- Enterprise Card -->
-          <button id="btn-enterprise"
-            class="card-hover text-left bg-gray-900 border border-gray-800 rounded-2xl p-4 hover:border-accent-500/50 focus:outline-none focus:ring-2 focus:ring-accent-500/40">
-            <div class="w-9 h-9 rounded-lg bg-accent-500/10 flex items-center justify-center mb-3">
-              <svg class="w-5 h-5 text-accent-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-                stroke-width="1.5">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" />
-              </svg>
+            <div>
+              <h3 class="text-sm font-medium text-text-primary mb-0.5 group-hover:text-brand-400 transition-colors">Managed Enterprise</h3>
+              <p class="text-[11px] text-text-secondary">Centrally orchestrated policies</p>
             </div>
-            <h3 class="text-sm font-semibold text-white mb-1">Enterprise</h3>
-            <p class="text-xs text-gray-400 mb-3 leading-relaxed">Managed protection for your team</p>
-            <span class="inline-flex items-center text-xs font-medium text-accent-400">
-              Get Started
-              <svg class="w-3.5 h-3.5 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-              </svg>
-            </span>
-          </button>
-        </div>
-
-        <!-- Footer -->
-        <p class="text-center text-[10px] text-gray-600 mt-5">v1.0.0 · Powered by AI Redaction Engine</p>
+          </div>
+        </button>
       </div>
     </div>
 
-    <!-- ====== VIEW: ENTERPRISE KEY ENTRY ====== -->
-    <div id="view-enterprise-key" class="view">
-      <div class="gradient-strip h-1.5 w-full"></div>
 
-      <div class="px-5 pt-5 pb-5 animate-fade-in">
-        <!-- Back button -->
-        <button id="btn-back-setup"
-          class="flex items-center gap-1.5 text-xs text-gray-400 hover:text-white transition-colors mb-5 focus:outline-none">
-          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+
+    <!-- ====== VIEW 3: ENTERPRISE KEY ENTRY ====== -->
+    <div id="view-enterprise-key" class="view flex-grow relative overflow-hidden flex-col h-full min-h-[480px]">
+      <div class="absolute inset-0 bg-cyber-grid animate-grid-pan opacity-10 z-0"></div>
+
+      <div class="px-6 pt-8 pb-5 z-10 relative h-full flex flex-col justify-center">
+        <button id="btn-back-secondary" class="absolute top-6 left-5 flex items-center gap-1.5 text-xs text-text-secondary hover:text-text-primary transition-colors focus:outline-none">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
           </svg>
-          Back
+          <span class="tracking-widest uppercase text-[10px]">Return</span>
         </button>
 
-        <!-- Heading -->
-        <div class="flex items-center gap-3 mb-5">
-          <div
-            class="w-10 h-10 rounded-xl bg-gradient-to-br from-accent-500 to-brand-500 flex items-center justify-center shadow-lg shadow-accent-500/20">
-            <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z" />
+        <div class="mt-8 mb-8 text-center flex flex-col items-center">
+          <div class="w-12 h-12 rounded bg-dark-surface border border-dark-border shadow-[0_4px_10px_rgba(0,0,0,0.5)] flex items-center justify-center mb-4">
+            <svg class="w-6 h-6 text-brand-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+               <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z" />
             </svg>
           </div>
-          <div>
-            <h2 class="text-base font-bold text-white">Enter Enterprise Key</h2>
-            <p class="text-xs text-gray-400">Provided by your organization admin</p>
-          </div>
+          <h2 class="text-lg font-medium text-text-primary tracking-wide">Enterprise Auth</h2>
+          <p class="text-xs text-text-secondary mt-1">Provide your provisioned license key</p>
         </div>
 
-        <!-- Input -->
-        <div class="space-y-3">
+        <div class="space-y-4 w-full">
           <input id="input-enterprise-key" type="text" placeholder="ENT-XXXX-XXXX-XXXX"
-            class="w-full px-4 py-3 bg-gray-900 border border-gray-800 rounded-xl text-sm font-mono text-white placeholder-gray-600 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 transition-all" />
-          <!-- Error message -->
-          <p id="enterprise-error" class="text-xs text-red-400 hidden">Please enter a valid enterprise key.</p>
+            class="w-full px-4 py-3 bg-[#08090C] border border-dark-border rounded border-b-2 font-mono border-b-brand-600/30 text-sm text-center text-text-primary placeholder-dark-border focus:outline-none focus:border-brand-500 focus:border-b-brand-500 transition-all shadow-inner" />
+          <p id="enterprise-error" class="text-[11px] text-risk-high hidden text-center animate-breathe-red">Auth token invalid or expired.</p>
         </div>
 
-        <!-- Activate button -->
-        <button id="btn-activate"
-          class="mt-4 w-full py-3 bg-gradient-to-r from-brand-600 to-accent-600 hover:from-brand-500 hover:to-accent-500 text-white text-sm font-semibold rounded-xl transition-all shadow-lg shadow-brand-600/25 hover:shadow-brand-500/40 active:scale-[0.98]">
-          Activate Enterprise Key
+        <button id="btn-activate" class="btn-primary mt-8 w-full py-3 text-sm font-semibold rounded tracking-widest uppercase">
+          Initialize Node
         </button>
 
-        <p class="text-center text-[10px] text-gray-600 mt-4">Contact your IT admin if you don't have a key</p>
+        <div class="mt-auto">
+          <p class="text-center text-[10px] text-text-secondary opacity-50 font-mono tracking-widest mt-10">Secured via Quantum Hash</p>
+        </div>
       </div>
     </div>
 
-    <!-- ====== VIEW: DASHBOARD ====== -->
-    <div id="view-dashboard" class="view">
-      <div class="gradient-strip h-1.5 w-full"></div>
+    <!-- ====== VIEW 4: DASHBOARD ====== -->
+    <div id="view-dashboard" class="view flex-grow relative overflow-hidden flex-col min-h-[480px]">
+      <div class="center-glow animate-pulse-glow z-0"></div>
 
-      <div class="px-5 pt-4 pb-5 animate-fade-in">
+      <div class="px-5 pt-6 pb-4 relative z-10 flex flex-col h-full">
         <!-- Header -->
-        <div class="flex items-center justify-between mb-4">
-          <div class="flex items-center gap-2.5">
-            <div
-              class="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-500 to-accent-500 flex items-center justify-center">
-              <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+        <div class="flex items-center justify-between mb-6 pb-4 border-b border-dark-border/50">
+          <div class="flex items-center gap-3">
+            <div class="relative w-8 h-8 flex items-center justify-center">
+              <svg class="w-6 h-6 text-brand-500 drop-shadow-[0_0_4px_rgba(212,175,55,0.5)]" fill="none" viewBox="0 0 48 48" stroke="currentColor" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M24 6C14 6 6 10 6 10v14c0 11.046 9 20 18 22 9-1.954 18-10.954 18-22V10s-8-4-18-4z"/>
+                <circle cx="24" cy="22" r="3" fill="currentColor" />
               </svg>
             </div>
             <div>
-              <h1 class="text-sm font-bold text-white">Cipathon Guard</h1>
-              <p id="enterprise-key-display" class="text-[10px] text-gray-500 font-mono hidden"></p>
+              <h1 class="text-sm font-medium tracking-wider text-text-primary uppercase">RakshaNetra</h1>
             </div>
           </div>
-          <div id="status-badge"
-            class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse-slow"></span>
-            <span class="text-[10px] font-medium text-emerald-400">Active</span>
+          <div id="status-badge" class="flex items-center gap-1.5 px-2.5 py-1 bg-dark-surface-alt border border-dark-border rounded shadow-inner transition-colors duration-300">
+            <span class="pulse-dot w-1.5 h-1.5 rounded-full bg-risk-low animate-pulse"></span>
+            <span class="status-text text-[9px] font-mono tracking-widest text-risk-low uppercase">ACTIVE</span>
           </div>
         </div>
 
-        <!-- Stats Grid -->
-        <div class="grid grid-cols-2 gap-2.5 mb-4">
-          <!-- Redactions Today -->
-          <div class="stat-card bg-gray-900 border border-gray-800 rounded-xl p-3.5 relative overflow-hidden">
-            <div class="absolute top-3 right-3 opacity-10">
-              <svg class="w-6 h-6 text-brand-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-                stroke-width="1.5">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
-              </svg>
-            </div>
-            <p id="stat-redactions-today" class="text-2xl font-bold text-white">0</p>
-            <p class="text-[10px] text-gray-400 mt-0.5">Redactions Today</p>
+        <!-- Main Toggle Panel -->
+        <div class="glass-card rounded p-4 mb-4 flex items-center justify-between relative overflow-hidden">
+          <div id="toggle-card-glow" class="absolute inset-0 bg-risk-low/5 opacity-100 transition-colors duration-500 pointer-events-none"></div>
+          <div class="flex flex-col relative z-10">
+            <p id="toggle-label" class="text-sm font-medium text-risk-low tracking-wide transition-colors duration-300">Shield Engaged</p>
+            <p class="text-[10px] text-text-secondary mt-1 tracking-wide opacity-80">Real-time deep packet inspection</p>
           </div>
-
-          <!-- Total Redactions -->
-          <div class="stat-card bg-gray-900 border border-gray-800 rounded-xl p-3.5 relative overflow-hidden">
-            <div class="absolute top-3 right-3 opacity-10">
-              <svg class="w-6 h-6 text-accent-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-                stroke-width="1.5">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
-              </svg>
-            </div>
-            <p id="stat-total-redactions" class="text-2xl font-bold text-white">0</p>
-            <p class="text-[10px] text-gray-400 mt-0.5">Total Redactions</p>
-          </div>
-
-          <!-- Paste Blocked -->
-          <div class="stat-card bg-gray-900 border border-gray-800 rounded-xl p-3.5 relative overflow-hidden">
-            <div class="absolute top-3 right-3 opacity-10">
-              <svg class="w-6 h-6 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-                stroke-width="1.5">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9.75a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />
-              </svg>
-            </div>
-            <p id="stat-paste-blocked" class="text-2xl font-bold text-white">0</p>
-            <p class="text-[10px] text-gray-400 mt-0.5">Paste Blocked</p>
-          </div>
-
-          <!-- Typing Blocked -->
-          <div class="stat-card bg-gray-900 border border-gray-800 rounded-xl p-3.5 relative overflow-hidden">
-            <div class="absolute top-3 right-3 opacity-10">
-              <svg class="w-6 h-6 text-rose-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-                stroke-width="1.5">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M12 9v3.75m0-10.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285zm0 13.036h.008v.008H12v-.008z" />
-              </svg>
-            </div>
-            <p id="stat-typing-blocked" class="text-2xl font-bold text-white">0</p>
-            <p class="text-[10px] text-gray-400 mt-0.5">Typing Blocked</p>
-          </div>
-        </div>
-
-        <!-- Protection Toggle -->
-        <div class="flex items-center justify-between bg-gray-900 border border-gray-800 rounded-xl px-4 py-3 mb-4">
-          <div class="flex items-center gap-2.5">
-            <div id="toggle-icon" class="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center">
-              <svg class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-                stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
-              </svg>
-            </div>
-            <div>
-              <p id="toggle-label" class="text-sm font-medium text-white">Protection is ON</p>
-              <p class="text-[10px] text-gray-500">Real-time PII redaction</p>
-            </div>
-          </div>
-          <button id="protection-toggle"
-            class="relative w-11 h-6 rounded-full toggle-track bg-emerald-500 focus:outline-none focus:ring-2 focus:ring-brand-500/40"
-            aria-label="Toggle Protection">
-            <span class="toggle-thumb absolute top-0.5 left-[22px] w-5 h-5 bg-white rounded-full shadow-md"></span>
+          <button id="protection-toggle" class="relative w-12 h-6 rounded-full toggle-track focus:outline-none active bg-risk-low z-10 shadow-inner" aria-label="Toggle Protection">
+            <span class="toggle-thumb absolute top-[3px] left-[27px] w-4.5 h-4.5 rounded-full bg-white shadow-md"></span>
           </button>
         </div>
 
-        <!-- Enterprise Dashboard Link (hidden by default) -->
+        <p class="text-[9px] uppercase tracking-widest text-text-secondary mb-2 pl-1 opacity-70">Telemetry Data</p>
+
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-2 gap-2 mb-4">
+          <div class="stat-card rounded p-3 relative group flex flex-col justify-between">
+            <div class="flex justify-between items-start mb-2">
+              <svg class="w-4 h-4 text-brand-500 opacity-80" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
+              </svg>
+              <div id="dot-intercepts" class="w-1.5 h-1.5 rounded-full bg-risk-low/80 animate-pulse"></div>
+            </div>
+            <div>
+              <p id="stat-redactions-today" class="text-xl font-mono text-text-primary tracking-tight" data-val="0">0</p>
+              <p class="text-[8px] uppercase tracking-widest text-text-secondary mt-1 opacity-80">Intercepts</p>
+            </div>
+          </div>
+
+          <div class="stat-card rounded p-3 relative flex flex-col justify-between">
+            <div class="flex justify-between items-start mb-2">
+              <svg class="w-4 h-4 text-brand-600 opacity-80" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+              </svg>
+              <div id="dot-anomalies" class="w-1.5 h-1.5 rounded-full bg-risk-low/80 animate-pulse"></div>
+            </div>
+            <div>
+              <p id="stat-total-redactions" class="text-xl font-mono text-text-primary tracking-tight" data-val="0">0</p>
+              <p class="text-[8px] uppercase tracking-widest text-text-secondary mt-1 opacity-80">Anomalies</p>
+            </div>
+          </div>
+
+          <div class="stat-card rounded p-3 relative flex flex-col justify-between">
+            <div class="flex justify-between items-start mb-2">
+              <svg class="w-4 h-4 text-risk-medium opacity-80" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9.75a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />
+              </svg>
+              <div id="dot-clips" class="w-1.5 h-1.5 rounded-full bg-risk-medium/60"></div>
+            </div>
+            <div>
+              <p id="stat-paste-blocked" class="text-xl font-mono text-text-primary tracking-tight" data-val="0">0</p>
+              <p class="text-[8px] uppercase tracking-widest text-text-secondary mt-1 opacity-80">Clips Blocked</p>
+            </div>
+          </div>
+
+          <div class="stat-card rounded p-3 relative flex flex-col justify-between">
+            <div class="flex justify-between items-start mb-2">
+              <svg class="w-4 h-4 text-risk-high opacity-80" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0-10.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285zm0 13.036h.008v.008H12v-.008z" />
+              </svg>
+              <div id="dot-typing" class="w-1.5 h-1.5 rounded-full bg-risk-high/60"></div>
+            </div>
+            <div>
+              <p id="stat-typing-blocked" class="text-xl font-mono text-text-primary tracking-tight" data-val="0">0</p>
+              <p class="text-[8px] uppercase tracking-widest text-text-secondary mt-1 opacity-80">Keystrikes Halted</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Enterprise Dashboard Link -->
         <a id="enterprise-dashboard-link" href="#" target="_blank"
-          class="hidden items-center justify-center gap-2 w-full py-2.5 bg-accent-500/10 border border-accent-500/20 hover:bg-accent-500/20 text-accent-400 text-xs font-medium rounded-xl transition-all mb-4">
-          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round"
-              d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+          class="hidden items-center justify-center gap-2 w-full py-2.5 border border-dark-border bg-dark-surface hover:bg-dark-surface-alt hover:border-brand-600/30 text-brand-500 text-[9px] tracking-widest uppercase transition-all mb-4 rounded font-medium">
+          <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
           </svg>
-          View Enterprise Dashboard →
+          Open Control Interface →
         </a>
 
         <!-- Footer -->
-        <div class="flex items-center justify-between pt-2 border-t border-gray-800/50">
-          <button class="text-[10px] text-gray-500 hover:text-gray-300 transition-colors">Settings</button>
-          <div class="flex items-center gap-1.5">
-            <span id="mode-label"
-              class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-brand-500/10 text-brand-400">Personal</span>
-            <button id="btn-reset" class="text-[10px] text-gray-600 hover:text-red-400 transition-colors"
-              title="Reset extension">Reset</button>
-          </div>
+        <div class="mt-auto pt-3 border-t border-dark-border flex items-center justify-end">
+          <button id="btn-reset" class="text-[9px] uppercase tracking-widest text-risk-high border border-risk-high/40 rounded px-3 py-1 hover:bg-risk-high/10 transition-all focus:outline-none" title="Reset Stats">Reset Stats</button>
         </div>
       </div>
     </div>
