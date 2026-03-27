@@ -6,7 +6,7 @@ import { HttpError, normalizeError, verifyAuthHeader } from '@/lib/auth/verify-t
 const logIngestSchema = z.object({
   payload: z.string().min(1),
   type: z.enum(['paste', 'type']),
-  detectionType: z.string().min(1),
+  detectionType: z.array(z.string().min(1)).min(1),
   probability: z.number().int().min(0).max(100),
   status: z.enum(['blocked', 'allowed']),
 });
@@ -114,7 +114,7 @@ export async function GET(req: Request) {
       employeeId: string;
       payload: string;
       type: string;
-      detectionType: string;
+      detectionType: string[];
       probability: number;
       status: string;
       createdAt: Date;

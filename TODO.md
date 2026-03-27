@@ -1,9 +1,7 @@
 # HIGH
 
-- Enterprise: Make route for acitivty logs 
-  - Whenever button is pressed or clicked outside, log that activity
   - For Enterprise send to dashboard
-
+- Email on detection (categorizing)
 # LOW
 
 - Detect Source Code
