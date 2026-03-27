@@ -133,36 +133,6 @@ function ThreatStatCard({
   );
 }
 
-/* ─── System Status Card ─── */
-function SystemStatusCard({
-  label,
-  status,
-}: {
-  label: string;
-  status: "healthy" | "degraded" | "critical";
-}) {
-  const colorMap = {
-    healthy: "#3FAF7A",
-    degraded: "#E0B84C",
-    critical: "#E05252",
-  };
-  const color = colorMap[status];
-
-  return (
-    <div className="flex items-center justify-between p-3 rounded-lg" style={{ background: "#1A1D24" }}>
-      <span className="text-sm font-medium" style={{ color: "#EDEDED" }}>{label}</span>
-      <div className="flex items-center gap-2">
-        <div
-          className={`w-2 h-2 rounded-full ${status === "critical" ? "alert-breathe" : ""}`}
-          style={{ background: color }}
-        />
-        <span className="text-xs font-semibold uppercase tracking-wider" style={{ color }}>
-          {status}
-        </span>
-      </div>
-    </div>
-  );
-}
 
 /* ─── Main Overview Page ─── */
 export default function OverviewPage() {
@@ -186,10 +156,6 @@ export default function OverviewPage() {
           <p className="text-sm mt-1" style={{ color: "#9AA0A6" }}>
             Here is your security operations overview.
           </p>
-        </div>
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg" style={{ background: "#12141A", border: "1px solid rgba(42, 47, 58, 0.2)" }}>
-          <div className="w-2 h-2 rounded-full" style={{ background: "#3FAF7A", boxShadow: "0 0 6px rgba(63, 175, 122, 0.4)" }} />
-          <span className="text-xs font-semibold" style={{ color: "#3FAF7A" }}>All Systems Operational</span>
         </div>
       </div>
 
@@ -341,17 +307,6 @@ export default function OverviewPage() {
               </div>
 
               {/* System Status */}
-              <div className="surface-card p-5">
-                <h4 className="text-sm font-bold uppercase tracking-wider mb-4" style={{ color: "#EDEDED" }}>
-                  System Status
-                </h4>
-                <div className="space-y-2">
-                  <SystemStatusCard label="Detection Engine" status="healthy" />
-                  <SystemStatusCard label="Endpoint Monitor" status="healthy" />
-                  <SystemStatusCard label="Alert Pipeline" status="degraded" />
-                  <SystemStatusCard label="Threat Intel Feed" status="healthy" />
-                </div>
-              </div>
             </div>
           </div>
         </>
