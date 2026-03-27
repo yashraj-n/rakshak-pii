@@ -1,19 +1,39 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import prisma from '@/lib/db';
+
+const verifySchema = z.object({
+  token: z.string().min(1),
+});
+
+function normalizeError(err: unknown): string {
+  if (err instanceof Error) {
+    return err.message;
+  }
+  return 'An unexpected error occurred';
+}
 
 export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
-    const token = searchParams.get('token');
+    const parsed = verifySchema.safeParse({ token: searchParams.get('token') });
 
-    if (!token) {
-      return NextResponse.json({ error: 'Verification token is required' }, { status: 400 });
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: 'Verification token is required' },
+        { status: 400 },
+      );
     }
+
+    const { token } = parsed.data;
 
     const user = await prisma.user.findFirst({ where: { verifyToken: token } });
 
     if (!user) {
-      return NextResponse.json({ error: 'Invalid or expired verification token' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'Invalid or expired verification token' },
+        { status: 400 },
+      );
     }
 
     await prisma.user.update({
@@ -21,8 +41,8 @@ export async function GET(req: Request) {
       data: { isVerified: true, verifyToken: null },
     });
 
-    return new NextResponse(`
-      <html>
+    return new NextResponse(
+      `<html>
         <head>
           <title>Email Verified</title>
           <style>
@@ -41,12 +61,13 @@ export async function GET(req: Request) {
             <a href="/">Return to App</a>
           </div>
         </body>
-      </html>
-    `, {
-      headers: { 'Content-Type': 'text/html' },
-    });
-
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+      </html>`,
+      { headers: { 'Content-Type': 'text/html' } },
+    );
+  } catch (err: unknown) {
+    return NextResponse.json(
+      { error: normalizeError(err) },
+      { status: 500 },
+    );
   }
 }

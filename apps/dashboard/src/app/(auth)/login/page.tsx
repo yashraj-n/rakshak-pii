@@ -1,27 +1,36 @@
-"use client";
+'use client';
 
-import React, { useState } from "react";
-import Link from "next/link";
-import { motion } from "framer-motion";
-import { BackgroundBeams } from "@/components/aceternity/background-beams";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
-import { Shield, ArrowRight } from "lucide-react";
+import React, { useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { motion } from 'framer-motion';
+import { BackgroundBeams } from '@/components/aceternity/background-beams';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Button } from '@/components/ui/button';
+import { Shield, ArrowRight, Loader2 } from 'lucide-react';
+import { useLoginMutation } from '@/lib/auth/hooks';
 
 export default function LoginPage() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const router = useRouter();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const loginMutation = useLoginMutation();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // Navigate to dashboard (placeholder — no real auth)
-    window.location.href = "/";
+    loginMutation.mutate(
+      { email, password },
+      {
+        onSuccess: () => {
+          router.push('/');
+        },
+      },
+    );
   };
 
   return (
     <div className="flex min-h-screen">
-      {/* Left Panel — Animated */}
       <div className="hidden lg:flex lg:w-1/2 relative bg-brand-950 items-center justify-center overflow-hidden">
         <BackgroundBeams />
         <div className="relative z-10 px-12 max-w-md">
@@ -57,15 +66,13 @@ export default function LoginPage() {
         </div>
       </div>
 
-      {/* Right Panel — Form */}
       <div className="flex-1 flex items-center justify-center px-6 py-12 bg-background">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: "easeOut" }}
+          transition={{ duration: 0.5, ease: 'easeOut' }}
           className="w-full max-w-sm"
         >
-          {/* Mobile logo */}
           <div className="flex items-center gap-3 mb-8 lg:hidden">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-violet-500 flex items-center justify-center">
               <Shield className="w-5 h-5 text-white" />
@@ -77,6 +84,12 @@ export default function LoginPage() {
           <p className="text-sm text-muted-foreground mb-8">
             Sign in to your enterprise dashboard
           </p>
+
+          {loginMutation.isError && (
+            <div className="mb-4 rounded-md border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">
+              {loginMutation.error.message}
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div className="space-y-2">
@@ -91,6 +104,7 @@ export default function LoginPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 className="h-11 bg-muted/30 border-border"
                 required
+                disabled={loginMutation.isPending}
               />
             </div>
 
@@ -106,22 +120,30 @@ export default function LoginPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 className="h-11 bg-muted/30 border-border"
                 required
+                disabled={loginMutation.isPending}
               />
             </div>
 
             <motion.div whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.98 }}>
               <Button
                 type="submit"
+                disabled={loginMutation.isPending}
                 className="w-full h-11 bg-brand-600 hover:bg-brand-500 text-white font-semibold shadow-lg shadow-brand-600/25"
               >
-                Sign in
-                <ArrowRight className="w-4 h-4 ml-2" />
+                {loginMutation.isPending ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <>
+                    Sign in
+                    <ArrowRight className="w-4 h-4 ml-2" />
+                  </>
+                )}
               </Button>
             </motion.div>
           </form>
 
           <p className="text-center text-sm text-muted-foreground mt-8">
-            Don&apos;t have an account?{" "}
+            Don&apos;t have an account?{' '}
             <Link
               href="/signup"
               className="font-medium text-brand-400 hover:text-brand-300 transition-colors"
