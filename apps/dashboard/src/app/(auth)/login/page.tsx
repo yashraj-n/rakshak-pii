@@ -1,158 +1,386 @@
 'use client';
 
-import React, { useState } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { motion } from 'framer-motion';
-import { BackgroundBeams } from '@/components/aceternity/background-beams';
+import React, { useState, useEffect, Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ShieldCheck, Lock, Loader2, Cpu, Activity, Globe, UserPlus, Building2, User } from 'lucide-react';
+import { useLoginMutation, useRegisterMutation } from '@/lib/auth/hooks';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
-import { Shield, ArrowRight, Loader2 } from 'lucide-react';
-import { useLoginMutation } from '@/lib/auth/hooks';
 
-export default function LoginPage() {
+const STATUS_MESSAGES = {
+  signin: [
+    "Awaiting authentication...",
+    "Verifying operator credentials...",
+    "Establishing encrypted tunnel...",
+    "Node authentication in progress...",
+  ],
+  signup: [
+    "Awaiting registration data...",
+    "Validating operator identity...",
+    "Generating new node credentials...",
+    "Synchronizing with security mesh...",
+  ]
+};
+
+function AuthForm() {
   const router = useRouter();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const searchParams = useSearchParams();
+  const initialMode = searchParams.get('mode') === 'signup' ? 'signup' : 'signin';
+  const [mode, setMode] = useState<'signin' | 'signup'>(initialMode);
+  
+  const [operatorId, setOperatorId] = useState('');
+  const [accessKey, setAccessKey] = useState('');
+  const [confirmAccessKey, setConfirmAccessKey] = useState('');
+  const [fullName, setFullName] = useState('');
+  const [company, setCompany] = useState('');
+  const [statusIndex, setStatusIndex] = useState(0);
+
   const loginMutation = useLoginMutation();
+  const registerMutation = useRegisterMutation();
+
+  const activeMutation = mode === 'signin' ? loginMutation : registerMutation;
+
+  useEffect(() => {
+    let interval: NodeJS.Timeout;
+    if (activeMutation.isPending) {
+      interval = setInterval(() => {
+        setStatusIndex((prev) => (prev + 1) % 4);
+      }, 800);
+    } else {
+      setStatusIndex(0);
+    }
+    return () => clearInterval(interval);
+  }, [activeMutation.isPending]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    loginMutation.mutate(
-      { email, password },
-      {
-        onSuccess: () => {
-          router.push('/');
+    if (mode === 'signin') {
+      loginMutation.mutate(
+        { email: operatorId, password: accessKey },
+        {
+          onSuccess: () => {
+            router.push('/');
+          },
         },
-      },
-    );
+      );
+    } else {
+      if (accessKey !== confirmAccessKey) {
+        alert("Access keys do not match");
+        return;
+      }
+      registerMutation.mutate(
+        { 
+          email: operatorId, 
+          password: accessKey, 
+          fullName, 
+          company 
+        },
+        {
+          onSuccess: () => {
+            setMode('signin');
+            setAccessKey('');
+            setConfirmAccessKey('');
+          },
+        },
+      );
+    }
   };
 
   return (
-    <div className="flex min-h-screen">
-      <div className="hidden lg:flex lg:w-1/2 relative bg-brand-950 items-center justify-center overflow-hidden">
-        <BackgroundBeams />
-        <div className="relative z-10 px-12 max-w-md">
-          <div className="flex items-center gap-3 mb-8">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-500 to-violet-500 flex items-center justify-center shadow-xl shadow-brand-500/30">
-              <Shield className="w-6 h-6 text-white" />
+    <motion.div
+      initial={{ opacity: 0, scale: 0.98 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+      className="relative z-10 w-full max-w-md px-6 py-12"
+    >
+      {/* 🔐 HEADER */}
+      <div className="flex flex-col items-center text-center mb-8">
+        <motion.div
+          key={mode}
+          initial={{ y: -10, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          className="w-14 h-14 rounded-full bg-[#12141A] border border-[#2A2F3A] flex items-center justify-center mb-6 shadow-2xl shadow-gold-400/10"
+        >
+          {mode === 'signin' ? (
+            <ShieldCheck className="w-7 h-7 text-[#C6A85E]" />
+          ) : (
+            <UserPlus className="w-7 h-7 text-[#C6A85E]" />
+          )}
+        </motion.div>
+        <motion.h1
+          key={`${mode}-title`}
+          initial={{ y: 10, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          className="text-3xl font-medium tracking-tight text-[#EDEDED] mb-2"
+        >
+          {mode === 'signin' ? 'Secure Access Portal' : 'Initialize New Node'}
+        </motion.h1>
+        <motion.p
+          key={`${mode}-desc`}
+          initial={{ y: 10, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          className="text-sm text-[#9AA0A6] max-w-xs leading-relaxed"
+        >
+          {mode === 'signin' 
+            ? 'Multi-layer authentication required to initialize session'
+            : 'Register your operator credentials to join the security mesh'}
+        </motion.p>
+      </div>
+
+      {/* 🧭 AUTH MODE TOGGLE */}
+      <div className="flex p-1 bg-[#12141A] border border-[#2A2F3A] rounded-xl mb-8">
+        <button
+          onClick={() => setMode('signin')}
+          className={`flex-1 py-2 text-[10px] uppercase tracking-widest font-bold rounded-lg transition-all duration-200 ${
+            mode === 'signin' ? 'bg-[#C6A85E] text-[#0A0A0A]' : 'text-[#9AA0A6] hover:text-[#EDEDED]'
+          }`}
+        >
+          Sign In
+        </button>
+        <button
+          onClick={() => setMode('signup')}
+          className={`flex-1 py-2 text-[10px] uppercase tracking-widest font-bold rounded-lg transition-all duration-200 ${
+            mode === 'signup' ? 'bg-[#C6A85E] text-[#0A0A0A]' : 'text-[#9AA0A6] hover:text-[#EDEDED]'
+          }`}
+        >
+          Sign Up
+        </button>
+      </div>
+
+      {/* Form Container */}
+      <div className="bg-[#12141A]/60 backdrop-blur-xl border border-[#2A2F3A] rounded-2xl p-8 shadow-2xl">
+        {activeMutation.isError && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            className="mb-6 rounded-lg border border-red-900/50 bg-red-950/20 px-4 py-3 text-xs text-red-400 overflow-hidden"
+          >
+            {mode === 'signin' ? 'Authentication' : 'Registration'} failure: {activeMutation.error.message}
+          </motion.div>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <AnimatePresence mode="popLayout">
+            {mode === 'signup' && (
+              <motion.div
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                className="space-y-5"
+              >
+                <div className="space-y-2 group">
+                  <Label htmlFor="full-name" className="text-[10px] uppercase tracking-widest font-bold text-[#9AA0A6] ml-1">
+                    Full Name
+                  </Label>
+                  <div className="relative">
+                    <Input
+                      id="full-name"
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      className="h-12 bg-[#0A0A0A]/50 border-[#2A2F3A] text-[#EDEDED] transition-all duration-300 focus:ring-1 focus:ring-[#C6A85E]/40 focus:border-[#C6A85E]/50"
+                      required
+                    />
+                    <div className="absolute right-4 top-1/2 -translate-y-1/2 opacity-20 group-focus-within:opacity-50 transition-opacity">
+                      <User className="w-4 h-4 text-[#C6A85E]" />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-2 group">
+                  <Label htmlFor="company" className="text-[10px] uppercase tracking-widest font-bold text-[#9AA0A6] ml-1">
+                    Organization
+                  </Label>
+                  <div className="relative">
+                    <Input
+                      id="company"
+                      value={company}
+                      onChange={(e) => setCompany(e.target.value)}
+                      className="h-12 bg-[#0A0A0A]/50 border-[#2A2F3A] text-[#EDEDED] transition-all duration-300 focus:ring-1 focus:ring-[#C6A85E]/40 focus:border-[#C6A85E]/50"
+                      required
+                    />
+                    <div className="absolute right-4 top-1/2 -translate-y-1/2 opacity-20 group-focus-within:opacity-50 transition-opacity">
+                      <Building2 className="w-4 h-4 text-[#C6A85E]" />
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          <div className="space-y-2 group">
+            <Label htmlFor="operator-id" className="text-[10px] uppercase tracking-widest font-bold text-[#9AA0A6] ml-1">
+              Operator ID
+            </Label>
+            <div className="relative">
+              <Input
+                id="operator-id"
+                type="email"
+                value={operatorId}
+                onChange={(e) => setOperatorId(e.target.value)}
+                className="h-12 bg-[#0A0A0A]/50 border-[#2A2F3A] text-[#EDEDED] transition-all duration-300 focus:ring-1 focus:ring-[#C6A85E]/40 focus:border-[#C6A85E]/50"
+                required
+                disabled={activeMutation.isPending}
+              />
+              <div className="absolute right-4 top-1/2 -translate-y-1/2 opacity-20 group-focus-within:opacity-50 transition-opacity">
+                <Activity className="w-4 h-4 text-[#C6A85E]" />
+              </div>
             </div>
-            <h1 className="text-2xl font-bold text-white">Cipathon Guard</h1>
           </div>
-          <p className="text-3xl font-bold text-white leading-tight mb-4">
-            Protect your team&apos;s sensitive data in real time
-          </p>
-          <p className="text-base text-brand-200/70 leading-relaxed">
-            Enterprise-grade PII redaction that works silently in the background.
-            Monitor, manage, and secure — all from one dashboard.
-          </p>
-          <div className="flex items-center gap-6 mt-10">
-            <div className="text-center">
-              <p className="text-2xl font-bold text-white">99.9%</p>
-              <p className="text-xs text-brand-300/60">Accuracy</p>
+
+          <div className="space-y-2 group">
+            <Label htmlFor="access-key" className="text-[10px] uppercase tracking-widest font-bold text-[#9AA0A6] ml-1">
+              Access Key
+            </Label>
+            <div className="relative">
+              <Input
+                id="access-key"
+                type="password"
+                value={accessKey}
+                onChange={(e) => setAccessKey(e.target.value)}
+                className="h-12 bg-[#0A0A0A]/50 border-[#2A2F3A] text-[#EDEDED] transition-all duration-300 focus:ring-1 focus:ring-[#C6A85E]/40 focus:border-[#C6A85E]/50"
+                required
+                disabled={activeMutation.isPending}
+              />
+              <div className="absolute right-4 top-1/2 -translate-y-1/2 opacity-20 group-focus-within:opacity-50 transition-opacity">
+                <Lock className="w-4 h-4 text-[#C6A85E]" />
+              </div>
             </div>
-            <div className="w-px h-10 bg-brand-700/50" />
-            <div className="text-center">
-              <p className="text-2xl font-bold text-white">&lt;5ms</p>
-              <p className="text-xs text-brand-300/60">Latency</p>
+          </div>
+
+          <AnimatePresence mode="popLayout">
+            {mode === 'signup' && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                className="space-y-2 group overflow-hidden"
+              >
+                <Label htmlFor="confirm-access-key" className="text-[10px] uppercase tracking-widest font-bold text-[#9AA0A6] ml-1">
+                  Confirm Access Key
+                </Label>
+                <div className="relative">
+                  <Input
+                    id="confirm-access-key"
+                    type="password"
+                    value={confirmAccessKey}
+                    onChange={(e) => setConfirmAccessKey(e.target.value)}
+                    className="h-12 bg-[#0A0A0A]/50 border-[#2A2F3A] text-[#EDEDED] transition-all duration-300 focus:ring-1 focus:ring-[#C6A85E]/40 focus:border-[#C6A85E]/50"
+                    required
+                    disabled={activeMutation.isPending}
+                  />
+                  <div className="absolute right-4 top-1/2 -translate-y-1/2 opacity-20 group-focus-within:opacity-50 transition-opacity">
+                    <ShieldCheck className="w-4 h-4 text-[#C6A85E]" />
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          <motion.div whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.98 }} className="pt-2">
+            <Button
+              type="submit"
+              disabled={activeMutation.isPending}
+              className="w-full h-12 bg-[#C6A85E] hover:bg-[#D4BF7A] text-[#0A0A0A] font-bold text-xs uppercase tracking-[0.2em] shadow-[0_0_20px_rgba(198,168,94,0.15)] transition-all duration-200 relative overflow-hidden group border-none"
+            >
+              {activeMutation.isPending ? (
+                <div className="flex items-center gap-2">
+                  <Loader2 className="w-4 h-4 animate-spin text-[#0A0A0A]" />
+                  Processing...
+                </div>
+              ) : (
+                <span className="relative z-10">
+                  {mode === 'signin' ? 'Authenticate Node' : 'Initialize New Node'}
+                </span>
+              )}
+              <div className="absolute inset-0 bg-white/10 translate-x-[-100%] group-hover:translate-x-0 transition-transform duration-500" />
+            </Button>
+          </motion.div>
+        </form>
+
+        {/* 🛡️ SECURITY FEEDBACK */}
+        <div className="mt-8 pt-6 border-t border-[#2A2F3A]/50">
+          <div className="flex flex-col gap-1.5">
+            <div className="flex items-center justify-between text-[10px] uppercase tracking-widest font-bold text-[#9AA0A6]/60">
+              <span>System Status</span>
+              <span className={activeMutation.isPending ? 'text-[#C6A85E] animate-pulse' : ''}>
+                {activeMutation.isPending ? 'Processing' : 'Standby'}
+              </span>
             </div>
-            <div className="w-px h-10 bg-brand-700/50" />
-            <div className="text-center">
-              <p className="text-2xl font-bold text-white">SOC 2</p>
-              <p className="text-xs text-brand-300/60">Compliant</p>
+            <div className="h-4 overflow-hidden">
+              <AnimatePresence mode="wait">
+                <motion.p
+                  key={activeMutation.isPending ? STATUS_MESSAGES[mode][statusIndex] : 'Idle'}
+                  initial={{ y: 20, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  exit={{ y: -20, opacity: 0 }}
+                  className="text-[11px] font-mono text-[#EDEDED]/60 flex items-center gap-2"
+                >
+                  {activeMutation.isPending ? (
+                    <>
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#C6A85E] animate-ping" />
+                      {STATUS_MESSAGES[mode][statusIndex]}
+                    </>
+                  ) : (
+                    <>
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#9AA0A6]/40" />
+                      Awaiting operator identity...
+                    </>
+                  )}
+                </motion.p>
+              </AnimatePresence>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="flex-1 flex items-center justify-center px-6 py-12 bg-background">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: 'easeOut' }}
-          className="w-full max-w-sm"
-        >
-          <div className="flex items-center gap-3 mb-8 lg:hidden">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-violet-500 flex items-center justify-center">
-              <Shield className="w-5 h-5 text-white" />
-            </div>
-            <h1 className="text-xl font-bold text-foreground">Cipathon Guard</h1>
-          </div>
+      {/* Footer info */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.8 }}
+        className="mt-8 flex items-center justify-center gap-6 text-[9px] uppercase tracking-[0.2em] font-bold text-[#9AA0A6]/40"
+      >
+        <div className="flex items-center gap-1.5">
+          <Cpu className="w-3 h-3" />
+          Node: RN-HQ-01
+        </div>
+        <div className="flex items-center gap-1.5">
+          <Globe className="w-3 h-3" />
+          Mesh: Global
+        </div>
+        <div className="flex items-center gap-1.5">
+          <Activity className="w-3 h-3" />
+          Encryption: AES-4096
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+}
 
-          <h2 className="text-2xl font-bold text-foreground mb-2">Welcome back</h2>
-          <p className="text-sm text-muted-foreground mb-8">
-            Sign in to your enterprise dashboard
-          </p>
+export default function AuthPage() {
+  return (
+    <div className="relative min-h-screen flex items-center justify-center bg-[#0A0A0A] overflow-hidden font-sans text-[#EDEDED]">
+      {/* 🌌 BACKGROUND ENHANCEMENT */}
+      <div className="absolute inset-0 z-0 opacity-[0.03] pointer-events-none cyber-grid" />
 
-          {loginMutation.isError && (
-            <div className="mb-4 rounded-md border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">
-              {loginMutation.error.message}
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div className="space-y-2">
-              <Label htmlFor="login-email" className="text-sm font-medium text-foreground">
-                Email
-              </Label>
-              <Input
-                id="login-email"
-                type="email"
-                placeholder="admin@company.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="h-11 bg-muted/30 border-border"
-                required
-                disabled={loginMutation.isPending}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="login-password" className="text-sm font-medium text-foreground">
-                Password
-              </Label>
-              <Input
-                id="login-password"
-                type="password"
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="h-11 bg-muted/30 border-border"
-                required
-                disabled={loginMutation.isPending}
-              />
-            </div>
-
-            <motion.div whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.98 }}>
-              <Button
-                type="submit"
-                disabled={loginMutation.isPending}
-                className="w-full h-11 bg-brand-600 hover:bg-brand-500 text-white font-semibold shadow-lg shadow-brand-600/25"
-              >
-                {loginMutation.isPending ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  <>
-                    Sign in
-                    <ArrowRight className="w-4 h-4 ml-2" />
-                  </>
-                )}
-              </Button>
-            </motion.div>
-          </form>
-
-          <p className="text-center text-sm text-muted-foreground mt-8">
-            Don&apos;t have an account?{' '}
-            <Link
-              href="/signup"
-              className="font-medium text-brand-400 hover:text-brand-300 transition-colors"
-            >
-              Sign up
-            </Link>
-          </p>
-        </motion.div>
+      {/* Moving noise layer */}
+      <div className="absolute inset-0 z-0 pointer-events-none opacity-[0.02]">
+        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+          <filter id="noiseFilter">
+            <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch" />
+          </filter>
+          <rect width="100%" height="100%" filter="url(#noiseFilter)" />
+        </svg>
       </div>
+
+      {/* Radial gold glow behind form */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#C6A85E]/5 blur-[120px] rounded-full z-0 pointer-events-none" />
+
+      <Suspense fallback={<div className="text-white">Initializing mesh...</div>}>
+         <AuthForm />
+      </Suspense>
     </div>
   );
 }

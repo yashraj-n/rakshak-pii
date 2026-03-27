@@ -176,6 +176,7 @@
   }
   html {
     @apply font-sans;
+    scroll-behavior: smooth;
   }
 }
 
@@ -220,12 +221,13 @@
    GOLD GLOW + HOVER EFFECTS
    ═══════════════════════════════════ */
 .gold-glow {
-  transition: box-shadow 250ms ease-in-out;
+  transition: all 200ms ease-in-out;
 }
 
 .gold-glow:hover {
-  box-shadow: 0 0 20px -4px rgba(198, 168, 94, 0.15),
-              0 0 6px -1px rgba(198, 168, 94, 0.08);
+  color: #C6A85E;
+  box-shadow: 0 0 20px -4px rgba(198, 168, 94, 0.25);
+  text-shadow: 0 0 8px rgba(198, 168, 94, 0.3);
 }
 
 .gold-focus-ring:focus,
@@ -235,7 +237,7 @@
 }
 
 .gold-border-glow {
-  transition: border-color 250ms ease-in-out;
+  transition: border-color 200ms ease-in-out;
 }
 
 .gold-border-glow:hover {
@@ -301,9 +303,32 @@
    MICRO-INTERACTIONS (200-300ms ease)
    ═══════════════════════════════════ */
 .transition-smooth {
-  transition: all 250ms ease-in-out;
+  transition: all 200ms ease-in-out;
 }
 
 .transition-fast {
   transition: all 200ms ease-in-out;
+}
+/* ═══════════════════════════════════
+   CYBER GRID UTILITY
+   ═══════════════════════════════════ */
+.cyber-grid {
+  background-image: 
+    linear-gradient(rgba(198, 168, 94, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(198, 168, 94, 0.05) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.nav-link-hover {
+  @apply transition-all duration-200 hover:text-[#C6A85E] relative;
+}
+
+.nav-link-hover::after {
+  content: '';
+  @apply absolute bottom-[-4px] left-0 w-0 h-[1px] bg-[#C6A85E] transition-all duration-200;
+}
+
+.nav-link-hover:hover::after {
+  @apply w-full;
+  box-shadow: 0 0 8px rgba(198, 168, 94, 0.5);
 }
