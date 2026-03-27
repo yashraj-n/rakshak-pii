@@ -1,7 +1,9 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useCurrentUser } from "@/lib/auth/hooks";
+import { useEmployeesQuery } from "@/lib/employee/hooks";
+import type { Employee } from "@/lib/employee/types";
 
 function AnimatedCounter({ end, duration = 1500 }: { end: number, duration?: number }) {
   const [count, setCount] = useState(0);
@@ -39,9 +41,63 @@ function getGreeting(): string {
   return 'Good evening';
 }
 
+function startOfCurrentMonth(): Date {
+  const d = new Date();
+  return new Date(d.getFullYear(), d.getMonth(), 1);
+}
+
+function thirtyDaysAgo(): Date {
+  const d = new Date();
+  d.setDate(d.getDate() - 30);
+  return d;
+}
+
+function initials(name: string): string {
+  return name
+    .split(/\s+/)
+    .map((p) => p[0])
+    .join('')
+    .toUpperCase()
+    .slice(0, 2);
+}
+
+function computeKpis(employees: Employee[]) {
+  const monthStart = startOfCurrentMonth();
+  const since30 = thirtyDaysAgo();
+
+  const addedThisMonth = employees.filter((e) => new Date(e.createdAt) >= monthStart)
+    .length;
+
+  const newJoiners30d = employees.filter((e) => new Date(e.createdAt) >= since30);
+
+  const recentJoiners = [...newJoiners30d].sort(
+    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+  );
+
+  const total = employees.length;
+  const barPct =
+    total === 0
+      ? 0
+      : Math.min(100, Math.round((newJoiners30d.length / total) * 100));
+
+  return {
+    total,
+    addedThisMonth,
+    newJoiners30dCount: newJoiners30d.length,
+    recentJoinersPreview: recentJoiners.slice(0, 3),
+    barPct,
+  };
+}
+
 export default function OverviewPage() {
   const { data: user } = useCurrentUser();
   const firstName = user?.fullName.split(' ')[0] ?? 'there';
+  const employeesQuery = useEmployeesQuery();
+
+  const kpis = useMemo(
+    () => computeKpis(employeesQuery.data ?? []),
+    [employeesQuery.data],
+  );
 
   return (
     <section className="px-8 py-6 w-full max-w-7xl mx-auto space-y-8">
@@ -56,56 +112,68 @@ export default function OverviewPage() {
         </div>
       </div>
 
-      {/* KPI Cards Bento Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {/* Total Employees */}
+      {employeesQuery.isLoading ? (
+        <div className="text-sm text-muted-foreground">Loading overview…</div>
+      ) : employeesQuery.isError ? (
+        <div className="text-sm text-red-400">{employeesQuery.error.message}</div>
+      ) : (
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="bg-surface-container p-6 rounded-xl border border-outline-variant/10 group hover:border-primary/20 transition-all">
           <div className="flex justify-between items-start mb-4">
             <div className="p-2 rounded-lg bg-primary/10 text-primary">
               <span className="material-symbols-outlined">groups</span>
             </div>
-            <span className="text-xs font-bold text-primary px-2 py-1 bg-primary/5 rounded-full">+3 this month</span>
+            <span className="text-xs font-bold text-primary px-2 py-1 bg-primary/5 rounded-full">
+              +{kpis.addedThisMonth} this month
+            </span>
           </div>
           <p className="text-on-surface-variant text-sm font-medium">Total Employees</p>
-          <h3 className="text-4xl font-bold mt-1 text-on-surface"><AnimatedCounter end={24} /></h3>
+          <h3 className="text-4xl font-bold mt-1 text-on-surface">
+            <AnimatedCounter end={kpis.total} />
+          </h3>
+          <p className="text-[11px] text-on-surface-variant mt-1">
+            {kpis.barPct}% joined in last 30 days
+          </p>
           <div className="mt-4 w-full bg-surface-container-lowest h-1.5 rounded-full overflow-hidden">
-            <div className="bg-primary h-full w-[85%] rounded-full"></div>
+            <div
+              className="bg-primary h-full rounded-full transition-[width] duration-500"
+              style={{ width: `${kpis.barPct}%` }}
+            />
           </div>
         </div>
 
-        {/* Active Employees */}
-        <div className="bg-surface-container p-6 rounded-xl border border-outline-variant/10 group hover:border-primary/20 transition-all">
-          <div className="flex justify-between items-start mb-4">
-            <div className="p-2 rounded-lg bg-tertiary/10 text-tertiary">
-              <span className="material-symbols-outlined">bolt</span>
-            </div>
-            <span className="text-xs font-bold text-tertiary px-2 py-1 bg-tertiary/5 rounded-full">75% online</span>
-          </div>
-          <p className="text-on-surface-variant text-sm font-medium">Active Employees</p>
-          <h3 className="text-4xl font-bold mt-1 text-on-surface"><AnimatedCounter end={18} /></h3>
-          <div className="mt-4 flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-tertiary status-glow"></span>
-            <span className="text-xs text-on-surface-variant">Real-time engagement high</span>
-          </div>
-        </div>
-
-        {/* New Joiners */}
         <div className="bg-surface-container p-6 rounded-xl border border-outline-variant/10 group hover:border-primary/20 transition-all">
           <div className="flex justify-between items-start mb-4">
             <div className="p-2 rounded-lg bg-secondary/10 text-secondary">
               <span className="material-symbols-outlined">person_add</span>
             </div>
-            <span className="text-xs font-bold text-secondary px-2 py-1 bg-secondary/5 rounded-full">+2 this week</span>
+            <span className="text-xs font-bold text-secondary px-2 py-1 bg-secondary/5 rounded-full">
+              last 30 days
+            </span>
           </div>
           <p className="text-on-surface-variant text-sm font-medium">New Joiners</p>
-          <h3 className="text-4xl font-bold mt-1 text-on-surface"><AnimatedCounter end={4} /></h3>
+          <h3 className="text-4xl font-bold mt-1 text-on-surface">
+            <AnimatedCounter end={kpis.newJoiners30dCount} />
+          </h3>
           <div className="mt-4 flex -space-x-2">
-            <img alt="New user" className="w-6 h-6 rounded-full border-2 border-surface-container-high object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBJtPtBR7la_W5oTrI7XsuDZLVHdoFQK2m1wVlQkILFuBOhgjvsLHRHfNWe9S3gIhd8Mbhb_zHU0haGqLYtCMzac9g7yuM1-q1Km2TrReuiEUbVxOG9iEXkJyITUAYniZjiVmXER3kueKMrR1i-kzYYb-63pl0SDgqP6FW70WOYp7WpakmmOWH0NlPWqcmOpPw7Qx1XA-IoT47kOh20lSygKD9l5NsK8XAccjJBY2AKXkG2rUAOMTqQVblekmvo7aZkpE9L-c7KKVY_" crossOrigin="anonymous" referrerPolicy="no-referrer" />
-            <img alt="New user" className="w-6 h-6 rounded-full border-2 border-surface-container-high object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAhS9No2as17hYscxqeQ-Ltjlq9TPmNz5g5YFhDc0s30dfmYpn76z69TPxU4GSPOxpW6jGAjzdpnTlWWLgNG23GsW_RJXcwfnDYMJUt6K9WKo9ea7BJQ8Kj59zieYR6qFq9o7ye61gB-Pu_Od_lCJkb7MMs4A0_LNGXoz74SSWYCyMVplp28At9qaO9nVF_XmNgnJHyBWj2f2C2eVmTcFninFg4Zys_0SaUvKpncRR6qAKvz9982fsbWqHuGzQEjJjo6BP4I4F7vmju" crossOrigin="anonymous" referrerPolicy="no-referrer" />
-            <div className="w-6 h-6 rounded-full border-2 border-surface-container-high bg-surface-container-lowest flex items-center justify-center text-[8px] font-bold text-on-surface">+2</div>
+            {kpis.recentJoinersPreview.map((e) => (
+              <div
+                key={e.id}
+                className="w-6 h-6 rounded-full border-2 border-surface-container-high bg-gradient-to-br from-brand-500/80 to-violet-600/80 flex items-center justify-center text-[8px] font-bold text-white"
+                title={e.name}
+              >
+                {initials(e.name)}
+              </div>
+            ))}
+            {kpis.newJoiners30dCount > kpis.recentJoinersPreview.length ? (
+              <div className="w-6 h-6 rounded-full border-2 border-surface-container-high bg-surface-container-lowest flex items-center justify-center text-[8px] font-bold text-on-surface">
+                +{kpis.newJoiners30dCount - kpis.recentJoinersPreview.length}
+              </div>
+            ) : null}
           </div>
         </div>
       </div>
+      )}
 
       {/* Asymmetric Content Area */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">

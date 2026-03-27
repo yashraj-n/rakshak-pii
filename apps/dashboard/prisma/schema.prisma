@@ -18,3 +18,15 @@ model User {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 }
+
+model Employee {
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  name           String
+  email          String   @unique
+  enterpriseCode String   @unique
+  status         String   @default("active")
+  companyId      String   @db.ObjectId
+  
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}

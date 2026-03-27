@@ -1,51 +1,10 @@
 import { NextResponse } from 'next/server';
-import jwt from 'jsonwebtoken';
 import prisma from '@/lib/db';
-
-function getJwtSecret(): string {
-  const secret = process.env.JWT_SECRET;
-  if (!secret) {
-    throw new Error('JWT_SECRET environment variable is not set');
-  }
-  return secret;
-}
-
-function normalizeError(err: unknown): string {
-  if (err instanceof Error) {
-    return err.message;
-  }
-  return 'An unexpected error occurred';
-}
-
-interface JwtPayload {
-  id: string;
-  email: string;
-  fullName: string;
-  company: string;
-}
+import { HttpError, normalizeError, verifyAuthHeader } from '@/lib/auth/verify-token';
 
 export async function GET(req: Request) {
   try {
-    const authHeader = req.headers.get('authorization');
-
-    if (!authHeader?.startsWith('Bearer ')) {
-      return NextResponse.json(
-        { error: 'Authorization token is required' },
-        { status: 401 },
-      );
-    }
-
-    const token = authHeader.slice(7);
-
-    let decoded: JwtPayload;
-    try {
-      decoded = jwt.verify(token, getJwtSecret()) as JwtPayload;
-    } catch {
-      return NextResponse.json(
-        { error: 'Invalid or expired token' },
-        { status: 401 },
-      );
-    }
+    const decoded = verifyAuthHeader(req);
 
     const user = await prisma.user.findUnique({
       where: { id: decoded.id },
@@ -68,6 +27,9 @@ export async function GET(req: Request) {
 
     return NextResponse.json({ success: true, user });
   } catch (err: unknown) {
+    if (err instanceof HttpError) {
+      return NextResponse.json({ error: err.message }, { status: err.status });
+    }
     return NextResponse.json(
       { error: normalizeError(err) },
       { status: 500 },
