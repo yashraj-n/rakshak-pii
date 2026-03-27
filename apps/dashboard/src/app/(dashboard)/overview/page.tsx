@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { useCurrentUser } from "@/lib/auth/hooks";
 
 function AnimatedCounter({ end, duration = 1500 }: { end: number, duration?: number }) {
   const [count, setCount] = useState(0);
@@ -27,13 +28,28 @@ function AnimatedCounter({ end, duration = 1500 }: { end: number, duration?: num
   return <>{count}</>;
 }
 
+function getGreeting(): string {
+  const hour = new Date().getHours();
+  if (hour < 12) {
+    return 'Good morning';
+  }
+  if (hour < 18) {
+    return 'Good afternoon';
+  }
+  return 'Good evening';
+}
+
 export default function OverviewPage() {
+  const { data: user } = useCurrentUser();
+  const firstName = user?.fullName.split(' ')[0] ?? 'there';
+
   return (
     <section className="px-8 py-6 w-full space-y-8">
-      {/* Welcome Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h2 className="text-3xl font-extrabold tracking-tight text-on-surface">Good morning, Admin 👋</h2>
+          <h2 className="text-3xl font-extrabold tracking-tight text-on-surface">
+            {getGreeting()}, {firstName} 👋
+          </h2>
           <p className="text-on-surface-variant mt-1">Here is what's happening with your workforce today.</p>
         </div>
         <div className="flex gap-3">
