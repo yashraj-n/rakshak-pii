@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   Dialog,
   DialogContent,
@@ -74,18 +74,24 @@ export function EmployeeModal({
         onOpenChange(o);
       }}
     >
-      <DialogContent className="sm:max-w-md bg-card border-border">
+      <DialogContent
+        className="sm:max-w-md"
+        style={{
+          background: "#12141A",
+          border: "1px solid rgba(42, 47, 58, 0.3)",
+        }}
+      >
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.2 }}
         >
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-foreground">
-              <UserPlus className="w-5 h-5 text-brand-400" />
+            <DialogTitle className="flex items-center gap-2" style={{ color: "#EDEDED" }}>
+              <UserPlus className="w-5 h-5" style={{ color: "#C6A85E" }} />
               Add Employee
             </DialogTitle>
-            <DialogDescription className="text-muted-foreground">
+            <DialogDescription style={{ color: "#9AA0A6" }}>
               {createdEnterpriseCode
                 ? "Employee added. Share the enterprise code below."
                 : "Enter the employee details to generate an enterprise code."}
@@ -95,12 +101,19 @@ export function EmployeeModal({
           {!createdEnterpriseCode ? (
             <form onSubmit={handleSubmit} className="space-y-4 mt-4">
               {submitError ? (
-                <div className="rounded-md border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">
+                <div
+                  className="rounded-md px-4 py-3 text-sm"
+                  style={{
+                    background: "rgba(224, 82, 82, 0.1)",
+                    border: "1px solid rgba(224, 82, 82, 0.25)",
+                    color: "#E05252",
+                  }}
+                >
                   {submitError}
                 </div>
               ) : null}
               <div className="space-y-2">
-                <Label htmlFor="emp-name" className="text-foreground text-sm">
+                <Label htmlFor="emp-name" className="text-sm" style={{ color: "#EDEDED" }}>
                   Full Name
                 </Label>
                 <Input
@@ -111,15 +124,20 @@ export function EmployeeModal({
                     setName(e.target.value);
                     setErrors((prev) => ({ ...prev, name: undefined }));
                   }}
-                  className="bg-muted/30 border-border"
+                  className="gold-focus-ring"
+                  style={{
+                    background: "rgba(26, 29, 36, 0.5)",
+                    borderColor: "rgba(42, 47, 58, 0.3)",
+                    color: "#EDEDED",
+                  }}
                   disabled={isSubmitting}
                 />
                 {errors.name && (
-                  <p className="text-xs text-destructive">{errors.name}</p>
+                  <p className="text-xs" style={{ color: "#E05252" }}>{errors.name}</p>
                 )}
               </div>
               <div className="space-y-2">
-                <Label htmlFor="emp-email" className="text-foreground text-sm">
+                <Label htmlFor="emp-email" className="text-sm" style={{ color: "#EDEDED" }}>
                   Email Address
                 </Label>
                 <Input
@@ -131,16 +149,22 @@ export function EmployeeModal({
                     setEmail(e.target.value);
                     setErrors((prev) => ({ ...prev, email: undefined }));
                   }}
-                  className="bg-muted/30 border-border"
+                  className="gold-focus-ring"
+                  style={{
+                    background: "rgba(26, 29, 36, 0.5)",
+                    borderColor: "rgba(42, 47, 58, 0.3)",
+                    color: "#EDEDED",
+                  }}
                   disabled={isSubmitting}
                 />
                 {errors.email && (
-                  <p className="text-xs text-destructive">{errors.email}</p>
+                  <p className="text-xs" style={{ color: "#E05252" }}>{errors.email}</p>
                 )}
               </div>
               <Button
                 type="submit"
-                className="w-full bg-brand-600 hover:bg-brand-500 text-white"
+                className="w-full font-semibold"
+                style={{ background: "#C6A85E", color: "#0A0A0A" }}
                 disabled={isSubmitting}
               >
                 Generate Enterprise Code
@@ -149,29 +173,33 @@ export function EmployeeModal({
           ) : (
             <div className="mt-4 space-y-4">
               <div className="space-y-2">
-                <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">
+                <p className="text-xs font-medium uppercase tracking-wider" style={{ color: "#9AA0A6" }}>
                   Employee
                 </p>
-                <p className="text-sm text-foreground">{name} ({email})</p>
+                <p className="text-sm" style={{ color: "#EDEDED" }}>{name} ({email})</p>
               </div>
 
               <div className="space-y-2">
-                <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">
+                <p className="text-xs font-medium uppercase tracking-wider" style={{ color: "#9AA0A6" }}>
                   Enterprise Code
                 </p>
                 <BackgroundGradient containerClassName="w-full" className="w-full">
-                  <div className="flex items-center justify-between bg-card rounded-xl px-4 py-3">
-                    <code className="text-lg font-mono font-bold text-foreground tracking-wider">
+                  <div
+                    className="flex items-center justify-between rounded-xl px-4 py-3"
+                    style={{ background: "#12141A" }}
+                  >
+                    <code className="text-lg font-mono font-bold tracking-wider" style={{ color: "#C6A85E" }}>
                       {createdEnterpriseCode}
                     </code>
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                      className="h-8 w-8 hover:bg-[#1A1D24]"
+                      style={{ color: "#9AA0A6" }}
                       onClick={handleCopy}
                     >
                       {copied ? (
-                        <Check className="w-4 h-4 text-emerald-400" />
+                        <Check className="w-4 h-4" style={{ color: "#3FAF7A" }} />
                       ) : (
                         <Copy className="w-4 h-4" />
                       )}
@@ -186,7 +214,11 @@ export function EmployeeModal({
                   onOpenChange(false);
                 }}
                 className="w-full"
-                variant="secondary"
+                style={{
+                  background: "transparent",
+                  border: "1px solid rgba(198, 168, 94, 0.4)",
+                  color: "#C6A85E",
+                }}
               >
                 Done
               </Button>

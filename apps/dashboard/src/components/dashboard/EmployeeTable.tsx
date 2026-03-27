@@ -13,7 +13,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Eye, Copy, Check } from "lucide-react";
 import Link from "next/link";
-import { cn } from "@/lib/utils";
 
 export interface Employee {
   id: string;
@@ -41,11 +40,12 @@ function CopyButton({ text }: { text: string }) {
     <Button
       variant="ghost"
       size="icon"
-      className="h-7 w-7 text-muted-foreground hover:text-foreground"
+      className="h-7 w-7 hover:bg-[#1A1D24]"
+      style={{ color: "#9AA0A6" }}
       onClick={handleCopy}
     >
       {copied ? (
-        <Check className="w-3.5 h-3.5 text-emerald-400" />
+        <Check className="w-3.5 h-3.5" style={{ color: "#3FAF7A" }} />
       ) : (
         <Copy className="w-3.5 h-3.5" />
       )}
@@ -56,22 +56,22 @@ function CopyButton({ text }: { text: string }) {
 export function EmployeeTable({ employees }: EmployeeTableProps) {
   return (
     <div className="w-full">
-      <Table className="[&_tr]:border-b-outline-variant/5">
+      <Table className="[&_tr]:border-b-[rgba(42,47,58,0.15)]">
         <TableHeader>
-          <TableRow className="bg-transparent hover:bg-transparent border-b-outline-variant/10">
-            <TableHead className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+          <TableRow className="bg-transparent hover:bg-transparent" style={{ borderBottomColor: "rgba(42, 47, 58, 0.2)" }}>
+            <TableHead className="text-xs font-semibold uppercase tracking-wider" style={{ color: "#9AA0A6" }}>
               Name
             </TableHead>
-            <TableHead className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+            <TableHead className="text-xs font-semibold uppercase tracking-wider" style={{ color: "#9AA0A6" }}>
               Email
             </TableHead>
-            <TableHead className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+            <TableHead className="text-xs font-semibold uppercase tracking-wider" style={{ color: "#9AA0A6" }}>
               Enterprise Code
             </TableHead>
-            <TableHead className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+            <TableHead className="text-xs font-semibold uppercase tracking-wider" style={{ color: "#9AA0A6" }}>
               Status
             </TableHead>
-            <TableHead className="text-xs font-semibold text-muted-foreground uppercase tracking-wider text-right">
+            <TableHead className="text-xs font-semibold uppercase tracking-wider text-right" style={{ color: "#9AA0A6" }}>
               Actions
             </TableHead>
           </TableRow>
@@ -81,7 +81,8 @@ export function EmployeeTable({ employees }: EmployeeTableProps) {
             <TableRow>
               <TableCell
                 colSpan={5}
-                className="text-center py-12 text-muted-foreground"
+                className="text-center py-12"
+                style={{ color: "#9AA0A6" }}
               >
                 No employees added yet. Click &quot;Add Employee&quot; to get started.
               </TableCell>
@@ -90,11 +91,18 @@ export function EmployeeTable({ employees }: EmployeeTableProps) {
             employees.map((emp) => (
               <TableRow
                 key={emp.id}
-                className="hover:bg-surface-container-low/50 transition-colors border-b-outline-variant/5"
+                className="table-row-hover transition-colors"
+                style={{ borderBottomColor: "rgba(42, 47, 58, 0.12)" }}
               >
                 <TableCell>
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-brand-500/80 to-violet-600/80 flex items-center justify-center text-xs font-bold text-white">
+                    <div
+                      className="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold"
+                      style={{
+                        background: "rgba(198, 168, 94, 0.1)",
+                        color: "#C6A85E",
+                      }}
+                    >
                       {emp.name
                         .split(" ")
                         .map((n) => n[0])
@@ -102,17 +110,23 @@ export function EmployeeTable({ employees }: EmployeeTableProps) {
                         .toUpperCase()
                         .slice(0, 2)}
                     </div>
-                    <span className="font-medium text-foreground">
+                    <span className="font-medium" style={{ color: "#EDEDED" }}>
                       {emp.name}
                     </span>
                   </div>
                 </TableCell>
-                <TableCell className="text-muted-foreground text-sm">
+                <TableCell className="text-sm" style={{ color: "#9AA0A6" }}>
                   {emp.email}
                 </TableCell>
                 <TableCell>
                   <div className="flex items-center gap-1.5">
-                    <code className="text-xs bg-surface-container px-2 py-1 rounded font-mono text-on-surface-variant">
+                    <code
+                      className="text-xs px-2 py-1 rounded font-mono"
+                      style={{
+                        background: "#1A1D24",
+                        color: "#9AA0A6",
+                      }}
+                    >
                       {emp.enterpriseCode.substring(0, 9)}****
                     </code>
                     <CopyButton text={emp.enterpriseCode} />
@@ -121,12 +135,12 @@ export function EmployeeTable({ employees }: EmployeeTableProps) {
                 <TableCell>
                   <Badge
                     variant="secondary"
-                    className={cn(
-                      "text-[10px] font-medium uppercase tracking-wider",
-                      emp.status === "active"
-                        ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
-                        : "bg-red-500/10 text-red-400 border-red-500/20"
-                    )}
+                    className="text-[10px] font-medium uppercase tracking-wider"
+                    style={{
+                      background: emp.status === "active" ? "rgba(63, 175, 122, 0.1)" : "rgba(224, 82, 82, 0.1)",
+                      color: emp.status === "active" ? "#3FAF7A" : "#E05252",
+                      border: `1px solid ${emp.status === "active" ? "rgba(63, 175, 122, 0.2)" : "rgba(224, 82, 82, 0.2)"}`,
+                    }}
                   >
                     {emp.status}
                   </Badge>
@@ -135,7 +149,8 @@ export function EmployeeTable({ employees }: EmployeeTableProps) {
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="text-muted-foreground hover:text-foreground gap-1.5"
+                    className="gap-1.5 hover:bg-[#1A1D24]"
+                    style={{ color: "#9AA0A6" }}
                     render={<Link href={`/activity?employee=${emp.id}`} />}
                   >
                     <Eye className="w-3.5 h-3.5" />

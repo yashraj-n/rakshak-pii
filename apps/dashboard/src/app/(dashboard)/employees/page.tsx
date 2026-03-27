@@ -3,9 +3,9 @@
 import React, { useState } from "react";
 import { EmployeeTable, type Employee } from "@/components/dashboard/EmployeeTable";
 import { EmployeeModal } from "@/components/dashboard/EmployeeModal";
-import { MovingBorder } from "@/components/aceternity/moving-border";
 import { UserPlus } from "lucide-react";
 import { useCreateEmployeeMutation, useEmployeesQuery } from "@/lib/employee/hooks";
+import { Search } from "lucide-react";
 
 export default function EmployeesPage() {
   const [modalOpen, setModalOpen] = useState(false);
@@ -39,42 +39,48 @@ export default function EmployeesPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Employees</h1>
-          <p className="text-sm text-muted-foreground mt-1">
+          <h1 className="text-2xl font-bold" style={{ color: "#EDEDED" }}>Employees</h1>
+          <p className="text-sm mt-1" style={{ color: "#9AA0A6" }}>
             Manage your team and their enterprise access codes
           </p>
         </div>
         <div className="flex gap-4 items-center">
           <div className="relative group hidden sm:block">
-            <span className="absolute inset-y-0 left-3 flex items-center text-on-surface-variant">
-              <span className="material-symbols-outlined text-sm">search</span>
-            </span>
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9AA0A6]" />
             <input
-              className="bg-surface-container-low outline-none border border-outline-variant/10 rounded-lg pl-10 pr-4 py-1.5 h-10 text-sm w-64 focus:ring-2 focus:ring-primary/40 transition-all placeholder:text-on-surface-variant/50 text-on-surface"
+              className="h-10 w-64 rounded-lg pl-10 pr-4 text-sm outline-none transition-all duration-200 placeholder:text-[#9AA0A6]/50 gold-focus-ring"
+              style={{
+                background: "#12141A",
+                border: "1px solid rgba(42, 47, 58, 0.3)",
+                color: "#EDEDED",
+              }}
               placeholder="Search employees..."
               type="text"
             />
           </div>
-          <MovingBorder
-            containerClassName="h-10"
-            className="bg-brand-950 text-brand-300 hover:text-white font-semibold gap-2"
+          <button
             onClick={() => {
               setCreatedEnterpriseCode(null);
               setSubmitError("");
               setModalOpen(true);
             }}
+            className="h-10 px-5 rounded-lg flex items-center gap-2 font-semibold text-sm transition-all duration-200 hover:opacity-90"
+            style={{
+              background: "#C6A85E",
+              color: "#0A0A0A",
+            }}
           >
             <UserPlus className="w-4 h-4" />
             Add Employee
-          </MovingBorder>
+          </button>
         </div>
       </div>
 
       {/* Table */}
       {employeesQuery.isLoading ? (
-        <div className="text-sm text-muted-foreground">Loading employees...</div>
+        <div className="text-sm" style={{ color: "#9AA0A6" }}>Loading employees...</div>
       ) : employeesQuery.isError ? (
-        <div className="text-sm text-red-400">{employeesQuery.error.message}</div>
+        <div className="text-sm" style={{ color: "#E05252" }}>{employeesQuery.error.message}</div>
       ) : (
         <EmployeeTable employees={employees} />
       )}
