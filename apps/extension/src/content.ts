@@ -138,8 +138,17 @@ document.addEventListener(
       return;
     }
 
+    incrementTelemetry("totalRedactions");
+
     const choice = await showRedactionPrompt(result.entities);
-    insertTextAtCursor(el, choice === "redact" ? selectiveRedact(pasted, result.entities) : pasted);
+    
+    if (choice !== "redact") {
+      incrementTelemetry("pasteBlocked");
+      insertTextAtCursor(el, pasted);
+    } else {
+      incrementTelemetry("typingBlocked");
+      insertTextAtCursor(el, selectiveRedact(pasted, result.entities));
+    }
   },
   true,
 );
