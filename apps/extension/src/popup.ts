@@ -80,13 +80,17 @@ function animateValue(obj: HTMLElement | null, start: number, end: number, durat
   window.requestAnimationFrame(step);
 }
 
-function updateTelemetry(id: string, newVal: number) {
+function updateTelemetry(id: string, newVal: number, animate: boolean = true) {
   const el = $(id);
   if (!el) return;
   const oldVal = parseInt(el.getAttribute("data-val") || "0", 10);
   if (oldVal !== newVal) {
     el.setAttribute("data-val", newVal.toString());
-    animateValue(el, oldVal, newVal, 800);
+    if (animate) {
+      animateValue(el, oldVal, newVal, 800);
+    } else {
+      el.innerHTML = newVal.toString();
+    }
   }
 }
 
@@ -96,10 +100,10 @@ function renderDashboard(data: StorageData): void {
   const isEnterprise = data.mode === "enterprise";
 
   // Telemetry updates
-  updateTelemetry("stat-redactions-today", data.redactionsToday ?? 0);
-  updateTelemetry("stat-total-redactions", data.totalRedactions ?? 0);
-  updateTelemetry("stat-paste-blocked", data.pasteBlocked ?? 0);
-  updateTelemetry("stat-typing-blocked", data.typingBlocked ?? 0);
+  updateTelemetry("stat-redactions-today", data.redactionsToday ?? 0, false);
+  updateTelemetry("stat-total-redactions", data.totalRedactions ?? 0, false);
+  updateTelemetry("stat-paste-blocked", data.pasteBlocked ?? 0, false);
+  updateTelemetry("stat-typing-blocked", data.typingBlocked ?? 0, false);
 
   // Protection toggle state
   const enabled = data.enabled !== false; 
@@ -291,10 +295,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   // Telemetry updates listener
   if (chrome?.storage?.onChanged) {
     chrome.storage.onChanged.addListener((changes) => {
-      if (changes.redactionsToday) updateTelemetry("stat-redactions-today", (changes.redactionsToday.newValue as number) ?? 0);
-      if (changes.totalRedactions) updateTelemetry("stat-total-redactions", (changes.totalRedactions.newValue as number) ?? 0);
-      if (changes.pasteBlocked) updateTelemetry("stat-paste-blocked", (changes.pasteBlocked.newValue as number) ?? 0);
-      if (changes.typingBlocked) updateTelemetry("stat-typing-blocked", (changes.typingBlocked.newValue as number) ?? 0);
+      if (changes.redactionsToday) updateTelemetry("stat-redactions-today", (changes.redactionsToday.newValue as number) ?? 0, true);
+      if (changes.totalRedactions) updateTelemetry("stat-total-redactions", (changes.totalRedactions.newValue as number) ?? 0, true);
+      if (changes.pasteBlocked) updateTelemetry("stat-paste-blocked", (changes.pasteBlocked.newValue as number) ?? 0, true);
+      if (changes.typingBlocked) updateTelemetry("stat-typing-blocked", (changes.typingBlocked.newValue as number) ?? 0, true);
     });
   }
 });
