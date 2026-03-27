@@ -22,7 +22,7 @@ export function Topbar() {
       style={{ background: '#0A0A0A' }}
     >
       {/* Search */}
-      <div className="flex items-center gap-6">
+      <div className="flex items-center gap-6 opacity-0">
         <div className="relative hidden sm:block">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9AA0A6]" />
           <input
@@ -40,16 +40,8 @@ export function Topbar() {
       {/* Right section */}
       <div className="flex items-center gap-4">
         {/* Notifications */}
-        <button
-          className="relative w-9 h-9 rounded-lg flex items-center justify-center text-[#9AA0A6] hover:text-[#EDEDED] hover:bg-[#1A1D24] transition-all duration-200"
-        >
-          <Bell className="w-[18px] h-[18px]" />
-          {/* Active notification dot */}
-          <span
-            className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full"
-            style={{ background: '#C6A85E', boxShadow: '0 0 6px rgba(198, 168, 94, 0.4)' }}
-          />
-        </button>
+        
+      
 
         <div className="h-8 w-px bg-[#2A2F3A]/50 mx-1" />
 
