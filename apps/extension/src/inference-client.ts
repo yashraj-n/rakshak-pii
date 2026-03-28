@@ -46,3 +46,26 @@ export function redactImage(
     );
   });
 }
+
+export function redactPdf(
+  pdfBase64: string
+): Promise<{ pdfBase64: string; entities: InferenceResponseEntity[] } | undefined> {
+  return new Promise((resolve) => {
+    chrome.runtime.sendMessage(
+      { type: "REDACT_PDF", payload: pdfBase64 },
+      (response) => {
+        if (chrome.runtime.lastError) {
+          console.error(chrome.runtime.lastError.message);
+          resolve(undefined);
+          return;
+        }
+        if (response?.success && response?.pdfBase64) {
+          resolve({ pdfBase64: response.pdfBase64, entities: response.entities || [] });
+          return;
+        }
+        resolve(undefined);
+      },
+    );
+  });
+}
+

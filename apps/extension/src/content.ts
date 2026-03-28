@@ -1,6 +1,6 @@
 import type { InferenceResponseEntity } from "@yashrajn-cipathon/common";
 import { debounce, isEditable, getEditedText, setEditedText, insertTextAtCursor } from "./field-utils";
-import { getInferenceResult, redactImage } from "./inference-client";
+import { getInferenceResult, redactImage, redactPdf } from "./inference-client";
 import { showRedactionPrompt } from "./redaction-overlay";
 
 interface EnterpriseState {
@@ -254,23 +254,32 @@ document.addEventListener(
 
 const handledEvents = new WeakSet();
 
-document.addEventListener("drop", async (event) => {
-  if (handledEvents.has(event)) return;
+function reDispatchDrop(target: EventTarget | null, file: File): void {
+  const newDt = new DataTransfer();
+  newDt.items.add(file);
 
-  event.preventDefault();
-  event.stopPropagation();
+  const newEvent = new DragEvent('drop', {
+    bubbles: true,
+    cancelable: true,
+    dataTransfer: newDt,
+  });
 
-  const original = event.dataTransfer?.files?.[0] ?? null;
-  if (!original || !original.type.startsWith('image/')) return;
+  handledEvents.add(newEvent);
+  target?.dispatchEvent(newEvent);
+}
 
+function readFileAsBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function handleImageDrop(original: File, target: EventTarget | null): Promise<void> {
   try {
-    const base64Data = await new Promise<string>((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result as string);
-      reader.onerror = reject;
-      reader.readAsDataURL(original);
-    });
-
+    const base64Data = await readFileAsBase64(original);
     const result = await redactImage(base64Data);
 
     let finalFile = original;
@@ -291,31 +300,66 @@ document.addEventListener("drop", async (event) => {
       }
     }
 
-    const newDt = new DataTransfer();
-    newDt.items.add(finalFile); 
-
-    const newEvent = new DragEvent('drop', {
-      bubbles: true,
-      cancelable: true,
-      dataTransfer: newDt,
-    });
-
-    handledEvents.add(newEvent); 
-    event.target?.dispatchEvent(newEvent);
+    reDispatchDrop(target, finalFile);
   } catch (error) {
     console.error("Image redaction failed:", error);
-    
-    // Fallback to original
-    const newDt = new DataTransfer();
-    newDt.items.add(original); 
+    reDispatchDrop(target, original);
+  }
+}
 
-    const newEvent = new DragEvent('drop', {
-      bubbles: true,
-      cancelable: true,
-      dataTransfer: newDt,
-    });
+async function handlePdfDrop(original: File, target: EventTarget | null): Promise<void> {
+  try {
+    const base64Data = await readFileAsBase64(original);
+    const result = await redactPdf(base64Data);
 
-    handledEvents.add(newEvent); 
-    event.target?.dispatchEvent(newEvent);
+    let finalFile = original;
+
+    if (result && result.entities.length > 0) {
+      incrementTelemetry("totalRedactions");
+
+      const choice = await showRedactionPrompt(result.entities);
+      sendActivityLog(result.entities, "[PDF REDACTED]", 'paste', choice);
+
+      if (choice === "redact") {
+        incrementTelemetry("typingBlocked");
+        const fetchResponse = await fetch(result.pdfBase64);
+        const blob = await fetchResponse.blob();
+        finalFile = new File([blob], original.name, { type: 'application/pdf' });
+      } else {
+        incrementTelemetry("pasteBlocked");
+      }
+    }
+
+    reDispatchDrop(target, finalFile);
+  } catch (error) {
+    console.error("PDF redaction failed:", error);
+    reDispatchDrop(target, original);
+  }
+}
+
+document.addEventListener("drop", async (event) => {
+  if (handledEvents.has(event)) return;
+
+  const original = event.dataTransfer?.files?.[0] ?? null;
+  if (!original) return;
+
+  const isImage = original.type.startsWith('image/');
+  const isPdf = original.type === 'application/pdf';
+
+  if (!isImage && !isPdf) return;
+
+  event.preventDefault();
+  event.stopPropagation();
+
+  if (shouldBypassRedaction()) {
+    console.log("[RakshaNetra] Bypassing file redaction for allowed domain");
+    reDispatchDrop(event.target, original);
+    return;
+  }
+
+  if (isImage) {
+    await handleImageDrop(original, event.target);
+  } else {
+    await handlePdfDrop(original, event.target);
   }
 }, true);
