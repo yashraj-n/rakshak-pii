@@ -292,22 +292,37 @@
    TABLE UTILITIES
    ═══════════════════════════════════ */
 .table-row-hover {
-  transition: background-color 200ms ease-in-out;
+  transition: all 150ms ease-out;
 }
 
 .table-row-hover:hover {
-  background-color: rgba(198, 168, 94, 0.04);
+  background-color: rgba(198, 168, 94, 0.03);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 20px -5px rgba(0, 0, 0, 0.5), 0 0 15px rgba(198, 168, 94, 0.08);
+  border-color: rgba(198, 168, 94, 0.2) !important;
 }
 
 /* ═══════════════════════════════════
    MICRO-INTERACTIONS (200-300ms ease)
    ═══════════════════════════════════ */
 .transition-smooth {
-  transition: all 200ms ease-in-out;
+  transition: all 160ms ease-out;
 }
 
 .transition-fast {
-  transition: all 200ms ease-in-out;
+  transition: all 120ms ease-out;
+}
+
+/* Global Button Interactive Base */
+.btn-soc-node {
+  transition: all 140ms ease-out;
+}
+.btn-soc-node:hover {
+  transform: scale(1.02);
+  filter: brightness(1.1);
+}
+.btn-soc-node:active {
+  transform: scale(0.98);
 }
 /* ═══════════════════════════════════
    CYBER GRID UTILITY

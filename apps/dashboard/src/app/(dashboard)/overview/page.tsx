@@ -20,6 +20,9 @@ import { ScrollReveal } from '@/components/21st/scroll-reveal';
 import { PulseDot } from '@/components/21st/pulse-dot';
 import { BorderBeam } from '@/components/21st/border-beam';
 import { TypingAnimation } from '@/components/21st/typing-animation';
+import { DetectionBadge } from '@/components/dashboard/DetectionBadge';
+import { DetectionMarquee } from '@/components/dashboard/DetectionMarquee';
+import { AnimatePresence } from 'framer-motion';
 
 function getGreeting(): string {
   const h = new Date().getHours();
@@ -189,6 +192,7 @@ export default function OverviewPage() {
   const firstName = user?.fullName.split(' ')[0] ?? 'there';
   const employeesQuery = useEmployeesQuery();
   const logsQuery = useActivityLogsQuery({ limit: 100 });
+  const [expandedId, setExpandedId] = React.useState<string | null>(null);
 
   const logs = logsQuery.data ?? [];
   const kpis = useMemo(
@@ -324,79 +328,94 @@ export default function OverviewPage() {
                           const riskColor = RISK_COLORS[risk];
                           const name = log.employee?.name ?? 'Unknown';
                           const statusColor = log.status === 'blocked' ? '#E05252' : '#3FAF7A';
+                          const isExpanded = expandedId === log.id;
 
                           return (
-                            <motion.tr
-                              key={log.id}
-                              className="table-row-hover transition-colors group"
-                              custom={i}
-                              variants={rowVariants}
-                              initial="hidden"
-                              animate="visible"
-                            >
-                              <td className="px-5 py-4">
-                                <div className="flex items-center gap-3">
-                                  <motion.div
-                                    className="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold"
-                                    style={{
-                                      background: 'rgba(198, 168, 94, 0.1)',
-                                      color: '#C6A85E',
-                                    }}
-                                    whileHover={{ scale: 1.1 }}
-                                  >
-                                    {initials(name)}
-                                  </motion.div>
-                                  <div>
-                                    <p className="text-sm font-semibold" style={{ color: '#EDEDED' }}>
-                                      {name}
-                                    </p>
-                                    <p className="text-xs" style={{ color: '#9AA0A6' }}>
-                                      {log.employee?.email ?? ''}
-                                    </p>
-                                  </div>
-                                </div>
-                              </td>
-                              <td className="px-5 py-4">
-                                <div className="flex items-center gap-2">
-                                  <span
-                                    className="w-1.5 h-1.5 rounded-full"
-                                    style={{ background: riskColor }}
-                                  />
-                                  <span className="text-sm" style={{ color: '#EDEDED' }}>
-                                    {log.detectionType.join(', ')}
-                                  </span>
-                                </div>
-                              </td>
-                              <td className="px-5 py-4">
-                                <span
-                                  className={`px-2 py-0.5 text-xs font-bold border rounded uppercase ${risk === 'HIGH' ? 'animate-pulse' : ''}`}
-                                  style={{
-                                    color: riskColor,
-                                    background: `${riskColor}12`,
-                                    borderColor: `${riskColor}30`,
-                                  }}
-                                >
-                                  {risk}
-                                </span>
-                              </td>
-                              <td className="px-5 py-4">
-                                <div className="flex items-center gap-2">
-                                  <PulseDot color={statusColor} size={6} />
-                                  <span
-                                    className="text-sm font-medium capitalize"
-                                    style={{ color: '#EDEDED' }}
-                                  >
-                                    {log.status}
-                                  </span>
-                                </div>
-                              </td>
-                              <td
-                                className="px-5 py-4 text-right text-xs"
-                                style={{ color: '#9AA0A6' }}
+                            <React.Fragment key={log.id}>
+                              <motion.tr
+                                className={`table-row-hover transition-colors group cursor-pointer ${isExpanded ? 'bg-[#12141A]' : ''}`}
+                                onClick={() => setExpandedId(isExpanded ? null : log.id)}
+                                custom={i}
+                                variants={rowVariants}
+                                initial="hidden"
+                                animate="visible"
                               >
-                                {relativeTime(log.createdAt)}
-                              </td>
-                            </motion.tr>
+                                <td className="px-5 py-4 relative group">
+                                  <div className="flex items-center gap-3">
+                                    <motion.div
+                                      className="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold"
+                                      style={{ background: 'rgba(198, 168, 94, 0.1)', color: '#C6A85E' }}
+                                      whileHover={{ scale: 1.1 }}
+                                    >
+                                      {initials(name)}
+                                    </motion.div>
+                                    <div>
+                                      <p className="text-sm font-semibold" style={{ color: '#EDEDED' }}>
+                                        {name}
+                                      </p>
+                                      <p className="text-xs" style={{ color: '#9AA0A6' }}>{log.employee?.email ?? ''}</p>
+                                    </div>
+                                  </div>
+                                </td>
+                                <td className="px-5 py-4">
+                                  <div className="flex items-center h-[28px] overflow-hidden max-w-[180px]">
+                                    <DetectionMarquee types={log.detectionType} />
+                                  </div>
+                                </td>
+                                <td className="px-5 py-4">
+                                  <span
+                                    className={`px-2 py-0.5 text-xs font-bold border rounded uppercase ${risk === 'HIGH' ? 'animate-pulse' : ''}`}
+                                    style={{ color: riskColor, background: `${riskColor}12`, borderColor: `${riskColor}30` }}
+                                  >
+                                    {risk}
+                                  </span>
+                                </td>
+                                <td className="px-5 py-4">
+                                  <div className="flex items-center gap-2">
+                                    <PulseDot color={statusColor} size={6} />
+                                    <span className="text-sm font-medium capitalize" style={{ color: '#EDEDED' }}>
+                                      {log.status}
+                                    </span>
+                                  </div>
+                                </td>
+                                <td className="px-5 py-4 text-right text-xs relative" style={{ color: '#9AA0A6' }}>
+                                  <span className="group-hover:opacity-0 transition-opacity whitespace-nowrap">{relativeTime(log.createdAt)}</span>
+                                  <span className="absolute right-5 top-1/2 -translate-y-1/2 text-[10px] uppercase tracking-widest font-bold text-[#C6A85E] opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap overflow-hidden">
+                                    Expand
+                                  </span>
+                                </td>
+                              </motion.tr>
+
+                              <AnimatePresence>
+                                {isExpanded && (
+                                  <tr className="bg-[#12141A]">
+                                    <td colSpan={5} className="!p-0 border-none">
+                                      <motion.div
+                                        initial={{ opacity: 0, height: 0 }}
+                                        animate={{ opacity: 1, height: 'auto' }}
+                                        exit={{ opacity: 0, height: 0 }}
+                                        className="px-5 pb-5 pt-0 overflow-hidden"
+                                      >
+                                        <div className="bg-[#0A0A0A] border border-[#2A2F3A] rounded-xl p-4 flex gap-6">
+                                          <div className="flex-1 space-y-2">
+                                            <div className="text-[9px] font-bold uppercase tracking-wider text-[#9AA0A6]">Captured Payload</div>
+                                            <div className="font-mono text-xs p-3 rounded-lg bg-[#12141A] border border-[#2A2F3A]/50 text-[#9AA0A6] break-all">
+                                              {log.payload}
+                                            </div>
+                                          </div>
+                                          <div className="w-32 space-y-2">
+                                            <div className="text-[9px] font-bold uppercase tracking-wider text-[#9AA0A6]">Risk Score</div>
+                                            <div className="text-2xl font-bold tracking-tighter" style={{ color: riskColor }}>
+                                              {log.probability}/<span className="text-[#9AA0A6] opacity-50">100</span>
+                                            </div>
+                                          </div>
+                                        </div>
+                                      </motion.div>
+                                    </td>
+                                  </tr>
+                                )}
+                              </AnimatePresence>
+                            </React.Fragment>
                           );
                         })
                       )}

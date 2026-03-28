@@ -18,6 +18,10 @@ import { cn, computeRiskLevel, RISK_COLORS, type RiskLevel } from '@/lib/utils';
 import { ScrollReveal } from '@/components/21st/scroll-reveal';
 import { PulseDot } from '@/components/21st/pulse-dot';
 import { TypingAnimation } from '@/components/21st/typing-animation';
+import { DetectionBadge } from '@/components/dashboard/DetectionBadge';
+import { DetectionMarquee } from '@/components/dashboard/DetectionMarquee';
+import { DescriptionMarquee } from '@/components/dashboard/DescriptionMarquee';
+import { ChevronDown, Search, X } from 'lucide-react';
 
 function relativeTime(dateStr: string): string {
   const diff = Date.now() - new Date(dateStr).getTime();
@@ -70,20 +74,7 @@ function buildTrendData(logs: ActivityLog[]) {
   });
 }
 
-function RiskBadge({ level }: { level: RiskLevel }) {
-  const color = RISK_COLORS[level];
-  return (
-    <span
-      className={cn(
-        "px-2 py-0.5 text-xs font-bold border rounded uppercase",
-        level === 'HIGH' && "animate-pulse"
-      )}
-      style={{ color, background: `${color}12`, borderColor: `${color}30` }}
-    >
-      {level}
-    </span>
-  );
-}
+
 
 function StatusDot({ status }: { status: 'blocked' | 'allowed' }) {
   const color = status === 'blocked' ? '#E05252' : '#3FAF7A';
@@ -176,8 +167,13 @@ export default function ActivityPage() {
   const logs = logsQuery.data ?? [];
 
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  const [filter, setFilter] = useState<string>('all');
   const [mounted, setMounted] = useState(false);
+
+  const [activityFilter, setActivityFilter] = useState('All');
+  const [employeeSearch, setEmployeeSearch] = useState('');
+  const [selectedEmployees, setSelectedEmployees] = useState<string[]>([]);
+  const [empDropdownOpen, setEmpDropdownOpen] = useState(false);
+  const [actDropdownOpen, setActDropdownOpen] = useState(false);
 
   useEffect(() => {
     setMounted(true);
@@ -185,12 +181,31 @@ export default function ActivityPage() {
 
   const trendData = useMemo(() => buildTrendData(logs), [logs]);
 
+  const allEmployees = useMemo(() => {
+    const set = new Set<string>();
+    logs.forEach(l => { if (l.employee?.name) set.add(l.employee.name); });
+    return Array.from(set);
+  }, [logs]);
+
   const filteredLogs = useMemo(() => {
-    if (filter === 'all') return logs;
-    if (filter === 'typed') return logs.filter((l) => l.type === 'type');
-    if (filter === 'pasted') return logs.filter((l) => l.type === 'paste');
-    return logs;
-  }, [logs, filter]);
+    let result = logs;
+
+    if (activityFilter === 'PII Detected') {
+      result = result.filter(l => l.detectionType.some(dt => !dt.includes('API_KEY') && !dt.includes('JWT') && dt !== 'SAFE'));
+    } else if (activityFilter === 'Code Leak') {
+      result = result.filter(l => l.detectionType.some(dt => dt.includes('API_KEY') || dt.includes('JWT') || dt.includes('SECRET')));
+    } else if (activityFilter === 'Redacted') {
+      result = result.filter(l => l.status === 'blocked');
+    } else if (activityFilter === 'Allowed') {
+      result = result.filter(l => l.status === 'allowed');
+    }
+
+    if (selectedEmployees.length > 0) {
+      result = result.filter(l => l.employee && selectedEmployees.includes(l.employee.name));
+    }
+
+    return result;
+  }, [logs, activityFilter, selectedEmployees]);
 
   if (logsQuery.isLoading) {
     return (
@@ -311,34 +326,115 @@ export default function ActivityPage() {
         </div>
       </ScrollReveal>
 
-      <div className="flex items-center gap-3 p-1 mb-8">
-        <motion.div whileHover={{ scale: 1.02 }} transition={{ duration: 0.15 }}>
-          <select
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-            className="px-3 py-2 rounded-lg text-sm w-48 font-medium outline-none transition-all duration-200 cursor-pointer gold-focus-ring"
-            style={{
-              background: '#12141A',
-              border: '1px solid rgba(42, 47, 58, 0.3)',
-              color: '#9AA0A6',
-            }}
+      <div className="flex flex-col md:flex-row items-start md:items-center gap-4 mb-8 relative z-40">
+        
+        {/* Activity Dropdown */}
+        <div className="relative">
+          <button 
+            onClick={() => setActDropdownOpen(!actDropdownOpen)}
+            className="flex items-center justify-between px-4 py-2 bg-[#12141A] border border-[#2A2F3A] rounded-xl text-sm font-medium text-[#EDEDED] w-48 transition-all hover:bg-[#1A1D24] active:scale-[0.98]"
           >
-            <option value="all">All Activities</option>
-            <option value="typed">Typing Events</option>
-            <option value="pasted">Paste Events</option>
-          </select>
-        </motion.div>
+            {activityFilter}
+            <ChevronDown className="w-4 h-4 text-[#9AA0A6]" />
+          </button>
+          
+          <AnimatePresence>
+            {actDropdownOpen && (
+              <motion.div 
+                initial={{ opacity: 0, scale: 0.98, y: -4 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.98, y: -4 }}
+                transition={{ duration: 0.15 }}
+                className="absolute top-full left-0 mt-2 w-48 bg-[#12141A] border border-[#2A2F3A] rounded-xl shadow-2xl py-2 z-50 overflow-hidden"
+              >
+                {['All', 'PII Detected', 'Code Leak', 'Redacted', 'Allowed'].map(type => (
+                  <div 
+                    key={type}
+                    onClick={() => { setActivityFilter(type); setActDropdownOpen(false); }}
+                    className={cn(
+                      "px-4 py-2 text-sm cursor-pointer transition-colors duration-150 ease-out",
+                      activityFilter === type ? "text-[#C6A85E] bg-[#C6A85E]/5" : "text-[#9AA0A6] hover:bg-[#1A1D24] hover:text-[#EDEDED]"
+                    )}
+                  >
+                    {type}
+                  </div>
+                ))}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        {/* Employee Multi-Select */}
+        <div className="relative flex-1 max-w-lg">
+          <div className="min-h-[40px] px-2 py-1.5 bg-[#12141A] border border-[#2A2F3A] rounded-xl flex flex-wrap items-center gap-2 focus-within:border-[#C6A85E]/50 transition-colors">
+            <Search className="w-4 h-4 text-[#9AA0A6] ml-2 shrink-0" />
+            
+            {selectedEmployees.map(emp => (
+              <span key={emp} className="bg-[#1A1D24] border border-[#2A2F3A] text-xs font-semibold text-[#EDEDED] px-2.5 py-1 rounded inline-flex items-center gap-1.5 transition-colors hover:border-[#C6A85E]/30">
+                {emp}
+                <button onClick={() => setSelectedEmployees(prev => prev.filter(e => e !== emp))} className="hover:text-[#C6A85E]"><X className="w-3 h-3" /></button>
+              </span>
+            ))}
+            
+            <input 
+              type="text" 
+              placeholder={selectedEmployees.length === 0 ? "Search employees..." : ""}
+              value={employeeSearch}
+              onChange={e => setEmployeeSearch(e.target.value)}
+              onFocus={() => setEmpDropdownOpen(true)}
+              className="flex-1 min-w-[120px] bg-transparent outline-none text-sm text-[#EDEDED] placeholder:text-[#9AA0A6]/50"
+            />
+          </div>
+
+          <AnimatePresence>
+            {empDropdownOpen && employeeSearch.trim().length > 0 && (
+              <motion.div 
+                initial={{ opacity: 0, y: 5 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 5 }}
+                className="absolute top-full left-0 mt-2 w-full bg-[#12141A] border border-[#2A2F3A] rounded-xl shadow-2xl py-2 z-50 max-h-48 overflow-y-auto"
+              >
+                {allEmployees.filter(e => e.toLowerCase().includes(employeeSearch.toLowerCase()) && !selectedEmployees.includes(e)).length === 0 ? (
+                  <div className="px-4 py-3 text-sm text-[#9AA0A6]">No personnel found.</div>
+                ) : (
+                  allEmployees
+                    .filter(e => e.toLowerCase().includes(employeeSearch.toLowerCase()) && !selectedEmployees.includes(e))
+                    .map(emp => (
+                      <div 
+                        key={emp}
+                        onClick={() => {
+                          setSelectedEmployees([...selectedEmployees, emp]);
+                          setEmployeeSearch('');
+                        }}
+                        className="px-4 py-2 text-sm text-[#EDEDED] cursor-pointer hover:bg-[#1A1D24] hover:text-[#C6A85E] transition-colors"
+                      >
+                        {emp}
+                      </div>
+                    ))
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+        
+        {(selectedEmployees.length > 0 || activityFilter !== 'All') && (
+          <button 
+            onClick={() => { setSelectedEmployees([]); setActivityFilter('All'); setEmployeeSearch(''); }}
+            className="text-xs font-bold uppercase tracking-wider text-[#9AA0A6] hover:text-[#E05252] transition-colors px-3 py-2"
+          >
+            Clear Filters
+          </button>
+        )}
       </div>
 
       <div className="mt-4">
         <div
-          className="grid grid-cols-[3fr_1.5fr_2fr_1.5fr_1.5fr_1.5fr] gap-4 px-6 py-3 text-xs font-bold uppercase tracking-wider border-b"
+          className="grid grid-cols-[2fr_4fr_3fr_1.5fr_1.5fr] gap-4 px-6 py-3 text-xs font-bold uppercase tracking-wider border-b"
           style={{ color: '#9AA0A6', borderColor: 'rgba(42, 47, 58, 0.3)' }}
         >
           <div>USER</div>
-          <div>ACTION</div>
+          <div>ACTIVITY DETAILS</div>
           <div>DETECTION TYPE</div>
-          <div>RISK LEVEL</div>
           <div>STATUS</div>
           <div>TIME</div>
         </div>
@@ -380,7 +476,7 @@ export default function ActivityPage() {
                     layout
                   >
                     <motion.div
-                      className="grid grid-cols-[3fr_1.5fr_2fr_1.5fr_1.5fr_1.5fr] gap-4 px-6 py-4 items-center text-sm cursor-pointer table-row-hover"
+                      className="grid grid-cols-[2fr_4fr_3fr_1.5fr_1.5fr] gap-4 px-6 py-4 items-center text-sm cursor-pointer table-row-hover"
                       onClick={() => setExpandedId(isExpanded ? null : log.id)}
                       whileHover={{ x: 2 }}
                       transition={{ duration: 0.15 }}
@@ -398,14 +494,12 @@ export default function ActivityPage() {
                         </span>
                       </div>
 
-                      <div className="capitalize" style={{ color: '#9AA0A6' }}>
-                        {log.type}
+                      <div className="pr-4 overflow-hidden">
+                        <DescriptionMarquee types={log.detectionType} actionType={log.type as 'type' | 'paste'} />
                       </div>
 
-                      <div style={{ color: '#9AA0A6' }}>{log.detectionType.join(', ')}</div>
-
-                      <div>
-                        <RiskBadge level={risk} />
+                      <div className="flex items-center h-[32px] overflow-hidden">
+                        <DetectionMarquee types={log.detectionType} />
                       </div>
 
                       <div>
@@ -462,13 +556,36 @@ export default function ActivityPage() {
                                 >
                                   RISK ASSESSMENT
                                 </div>
-                                <div
-                                  className="text-3xl font-bold tracking-tighter"
-                                  style={{ color: riskColor }}
-                                >
-                                  {log.probability}/
-                                  <span style={{ color: 'rgba(154, 160, 166, 0.5)' }}>100</span>
-                                </div>
+                                <motion.div className="group relative cursor-pointer inline-block">
+                                  <div
+                                    className="text-3xl font-bold tracking-tighter transition-colors"
+                                    style={{ color: riskColor }}
+                                  >
+                                    {log.probability}/
+                                    <span style={{ color: 'rgba(154, 160, 166, 0.5)' }}>100</span>
+                                  </div>
+                                  <div className="text-[10px] mt-1 text-[#C6A85E]">
+                                    {log.probability >= 70 ? 'High sensitivity personal data detected' : log.probability >= 40 ? 'Moderate sensitivity data detected' : 'Low sensitivity data processed'}
+                                  </div>
+
+                                  <div className="absolute top-full left-0 mt-2 w-56 p-4 rounded-xl border bg-[#12141A] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 shadow-2xl" style={{ borderColor: 'rgba(42,47,58,0.5)' }}>
+                                    <div className="text-[9px] uppercase tracking-widest text-[#9AA0A6] mb-3 pb-2 border-b border-[#2A2F3A]/50">Score Breakdown</div>
+                                    <div className="space-y-2 text-xs">
+                                      <div className="flex justify-between items-center">
+                                        <span style={{ color: '#EDEDED' }}>PII Sensitivity</span>
+                                        <span style={{ color: '#E05252' }}>+{Math.floor(log.probability * 0.4)}</span>
+                                      </div>
+                                      <div className="flex justify-between items-center">
+                                        <span style={{ color: '#EDEDED' }}>Data Type Risk</span>
+                                        <span style={{ color: '#E0B84C' }}>+{Math.floor(log.probability * 0.35)}</span>
+                                      </div>
+                                      <div className="flex justify-between items-center">
+                                        <span style={{ color: '#EDEDED' }}>Context Risk</span>
+                                        <span style={{ color: '#3FAF7A' }}>+{log.probability - Math.floor(log.probability * 0.4) - Math.floor(log.probability * 0.35)}</span>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </motion.div>
                               </div>
 
                               <div className="space-y-1">
@@ -480,20 +597,7 @@ export default function ActivityPage() {
                                 </div>
                                 <div className="flex flex-wrap gap-1.5">
                                   {log.detectionType.map((dt, dtIdx) => (
-                                    <motion.span
-                                      key={dt}
-                                      className="text-xs font-bold uppercase px-2 py-0.5 rounded"
-                                      style={{
-                                        background: 'rgba(198, 168, 94, 0.1)',
-                                        color: '#C6A85E',
-                                        border: '1px solid rgba(198, 168, 94, 0.2)',
-                                      }}
-                                      initial={{ opacity: 0, scale: 0.8 }}
-                                      animate={{ opacity: 1, scale: 1 }}
-                                      transition={{ delay: 0.3 + dtIdx * 0.05 }}
-                                    >
-                                      {dt}
-                                    </motion.span>
+                                    <DetectionBadge key={dtIdx} type={dt} />
                                   ))}
                                 </div>
                               </div>
