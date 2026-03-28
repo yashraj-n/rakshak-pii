@@ -149,6 +149,50 @@ chrome.runtime.onMessage.addListener((message, _, sendResponse) => {
     return true;
   }
 
+  if (message.type === "REDACT_PDF") {
+    (async () => {
+      try {
+        const response = await fetch(`${API_URL}/inference/pdf`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pdf: message.payload })
+        });
+
+        if (!response.ok) {
+          console.error("PDF inference error:", await response.text());
+          sendResponse({ success: false });
+          return;
+        }
+
+        const headerEntities = response.headers.get("x-detected-entities");
+        let entities: unknown[] = [];
+        if (headerEntities) {
+          try {
+            entities = JSON.parse(atob(headerEntities));
+          } catch (e) {
+            console.warn("Failed to parse PDF header entities", e);
+          }
+        }
+
+        const blob = await response.blob();
+        const arrayBuffer = await blob.arrayBuffer();
+        let binary = '';
+        const bytes = new Uint8Array(arrayBuffer);
+        const len = bytes.byteLength;
+        for (let i = 0; i < len; i++) {
+          binary += String.fromCharCode(bytes[i]);
+        }
+        const base64Str = btoa(binary);
+        const pdfBase64 = `data:application/pdf;base64,${base64Str}`;
+        sendResponse({ success: true, pdfBase64, entities });
+      } catch (err) {
+        console.error("PDF inference failed:", err);
+        sendResponse({ success: false, error: String(err) });
+      }
+    })();
+    return true;
+  }
+
   if (message.type !== "REDACT") return;
 
   (async () => {
