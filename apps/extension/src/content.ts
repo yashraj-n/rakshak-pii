@@ -3,24 +3,26 @@ import { debounce, isEditable, getEditedText, setEditedText, insertTextAtCursor 
 import { getInferenceResult, redactImage, redactPdf } from "./inference-client";
 import { showRedactionPrompt } from "./redaction-overlay";
 
-interface EnterpriseState {
-  mode?: string;
+interface ExtensionState {
+  mode?: 'local' | 'enterprise';
   enterpriseKey?: string;
   enabled?: boolean;
+  localAllowedDomains?: string[];
 }
 
-function readEnterpriseState(): Promise<EnterpriseState> {
+function readExtensionState(): Promise<ExtensionState> {
   return new Promise((resolve) => {
-    chrome.storage.local.get(['mode', 'enterpriseKey', 'enabled'], (data) => {
-      resolve(data as EnterpriseState);
+    chrome.storage.local.get(['mode', 'enterpriseKey', 'enabled', 'localAllowedDomains'], (data) => {
+      resolve(data as ExtensionState);
     });
   });
 }
 
-/* ── Enterprise Allowed Domains ──────────────────────────── */
+/* ── Allowed Domains (Local + Enterprise) ────────────────── */
 
 let enterpriseAllowedDomains: string[] | null = null;
-let domainsFetched = false;
+let localAllowedDomains: string[] | null = null;
+let currentMode: 'local' | 'enterprise' | undefined;
 
 function fetchAllowedDomainsFromBackground(enterpriseCode: string): Promise<string[]> {
   return new Promise((resolve) => {
@@ -38,32 +40,52 @@ function fetchAllowedDomainsFromBackground(enterpriseCode: string): Promise<stri
   });
 }
 
-function isCurrentUrlAllowed(): boolean {
-  if (!enterpriseAllowedDomains || enterpriseAllowedDomains.length === 0) {
-    return false;
-  }
+function isDomainInList(domains: string[] | null): boolean {
+  if (!domains || domains.length === 0) return false;
   const hostname = window.location.hostname;
-  return enterpriseAllowedDomains.some((domain) => hostname === domain || hostname.endsWith('.' + domain));
+  return domains.some((domain) => hostname === domain || hostname.endsWith('.' + domain));
+}
+
+function isCurrentUrlAllowed(): boolean {
+  // Check enterprise allowed domains
+  if (isDomainInList(enterpriseAllowedDomains)) return true;
+  // Check local allowed domains (local mode)
+  if (currentMode === 'local' && isDomainInList(localAllowedDomains)) return true;
+  return false;
 }
 
 // Fetch allowed domains once on content script init
 (async () => {
   try {
-    const state = await readEnterpriseState();
+    const state = await readExtensionState();
+    currentMode = state.mode;
+
     if (state.mode === 'enterprise' && state.enterpriseKey) {
       const domains = await fetchAllowedDomainsFromBackground(state.enterpriseKey);
       enterpriseAllowedDomains = domains;
-      domainsFetched = true;
       console.log('[RakshaNetra] Enterprise allowed domains loaded:', domains);
+    }
 
-      if (isCurrentUrlAllowed()) {
-        console.log(`[RakshaNetra] Domain "${window.location.hostname}" is in allowed list — redaction bypassed.`);
-      }
+    if (state.mode === 'local') {
+      localAllowedDomains = state.localAllowedDomains ?? [];
+      console.log('[RakshaNetra] Local allowed domains loaded:', localAllowedDomains);
+    }
+
+    if (isCurrentUrlAllowed()) {
+      console.log(`[RakshaNetra] Domain "${window.location.hostname}" is in allowed list — Bypassed (User Allowed).`);
     }
   } catch (err) {
-    console.error('[RakshaNetra] Error fetching allowed domains:', err);
+    console.error('[RakshaNetra] Error loading allowed domains:', err);
   }
 })();
+
+// Listen for storage changes to update local allowed domains in real-time
+chrome.storage.onChanged.addListener((changes) => {
+  if (changes.localAllowedDomains) {
+    localAllowedDomains = (changes.localAllowedDomains.newValue as string[] | undefined) ?? [];
+    console.log('[RakshaNetra] Local allowed domains updated:', localAllowedDomains);
+  }
+});
 
 /* ── Activity Logging ────────────────────────────────────── */
 
@@ -73,7 +95,7 @@ function sendActivityLog(
   actionType: 'paste' | 'type',
   choice: 'redact' | 'keep',
 ): void {
-  readEnterpriseState().then((state) => {
+  readExtensionState().then((state) => {
     if (state.mode !== 'enterprise' || !state.enterpriseKey || state.enabled === false) {
       return;
     }

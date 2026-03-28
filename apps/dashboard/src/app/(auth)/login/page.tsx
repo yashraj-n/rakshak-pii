@@ -4,7 +4,7 @@ import React, { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ShieldCheck, Lock, Loader2, Cpu, Activity, Globe, UserPlus, Building2, User } from 'lucide-react';
-import { useLoginMutation, useRegisterMutation } from '@/lib/auth/hooks';
+import { useLoginMutation, useRegisterMutation, useCurrentUser } from '@/lib/auth/hooks';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
@@ -36,15 +36,17 @@ function AuthForm() {
   const [fullName, setFullName] = useState('');
   const [company, setCompany] = useState('');
   const [statusIndex, setStatusIndex] = useState(0);
+  const [isRedirecting, setIsRedirecting] = useState(false);
 
   const loginMutation = useLoginMutation();
   const registerMutation = useRegisterMutation();
+  const { data: currentUser, isLoading: isAuthLoading } = useCurrentUser();
 
   const activeMutation = mode === 'signin' ? loginMutation : registerMutation;
 
   useEffect(() => {
     let interval: NodeJS.Timeout;
-    if (activeMutation.isPending) {
+    if (activeMutation.isPending || isRedirecting) {
       interval = setInterval(() => {
         setStatusIndex((prev) => (prev + 1) % 4);
       }, 800);
@@ -52,7 +54,17 @@ function AuthForm() {
       setStatusIndex(0);
     }
     return () => clearInterval(interval);
-  }, [activeMutation.isPending]);
+  }, [activeMutation.isPending, isRedirecting]);
+
+  // Session Guard: Auto-redirect if already logged in
+  useEffect(() => {
+    if (currentUser && !isRedirecting) {
+      setIsRedirecting(true);
+      setTimeout(() => {
+        router.push('/overview');
+      }, 800);
+    }
+  }, [currentUser, router, isRedirecting]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -61,7 +73,10 @@ function AuthForm() {
         { email: operatorId, password: accessKey },
         {
           onSuccess: () => {
-            router.push('/');
+            setIsRedirecting(true);
+            setTimeout(() => {
+              router.push('/overview');
+            }, 1000);
           },
         },
       );
@@ -355,6 +370,42 @@ function AuthForm() {
           Encryption: AES-4096
         </div>
       </motion.div>
+      {/* 🔐 REDIRECT OVERLAY */}
+      <AnimatePresence>
+        {isRedirecting && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#0A0A0A]/90 backdrop-blur-2xl"
+          >
+            <div className="relative">
+              <div className="absolute inset-0 bg-[#C6A85E]/20 blur-[100px] rounded-full animate-pulse" />
+              <motion.div
+                animate={{ rotate: 360 }}
+                transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
+                className="w-24 h-24 rounded-full border-t-2 border-r-2 border-[#C6A85E] shadow-[0_0_40px_rgba(198,168,94,0.1)] mb-8"
+              />
+              <Loader2 className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 text-[#C6A85E] animate-spin" />
+            </div>
+            <motion.h2
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="text-xl font-medium tracking-tight text-[#EDEDED] mb-2"
+            >
+              Signing you in...
+            </motion.h2>
+            <motion.p
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+              className="text-xs text-[#9AA0A6] uppercase tracking-widest font-bold"
+            >
+              {STATUS_MESSAGES.signin[statusIndex]}
+            </motion.p>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 }

@@ -57,6 +57,8 @@ async function fetchAllowedDomains(enterpriseCode: string): Promise<string[]> {
     );
     const domains = response.data?.allowedDomains ?? [];
     cachedAllowedDomains = domains;
+    // Write sync timestamp for popup display
+    chrome.storage.local.set({ lastPolicySyncedAt: new Date().toISOString() });
     console.log('[RakshaNetra BG] Fetched allowed domains:', domains);
     return domains;
   } catch (err) {
@@ -87,6 +89,42 @@ chrome.runtime.onMessage.addListener((message, _, sendResponse) => {
       } catch (err) {
         console.error('[RakshaNetra BG] FETCH_ALLOWED_DOMAINS error:', err);
         sendResponse({ success: false, allowedDomains: [] });
+      }
+    })();
+    return true;
+  }
+
+  if (message.type === 'CHECK_SITE_STATUS') {
+    (async () => {
+      try {
+        const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+        const tabUrl = tabs[0]?.url ?? '';
+        let hostname = '';
+        try { hostname = new URL(tabUrl).hostname; } catch { /* ignore invalid urls */ }
+
+        const data = await chrome.storage.local.get(['mode', 'enterpriseKey', 'localAllowedDomains']);
+        let isBypassed = false;
+
+        if (data.mode === 'local' && Array.isArray(data.localAllowedDomains)) {
+          isBypassed = data.localAllowedDomains.some(
+            (d: string) => hostname === d || hostname.endsWith('.' + d)
+          );
+        } else if (data.mode === 'enterprise' && data.enterpriseKey) {
+          const domains = await getAllowedDomains(data.enterpriseKey as string);
+          isBypassed = domains.some(
+            (d: string) => hostname === d || hostname.endsWith('.' + d)
+          );
+        }
+
+        // Also check hardcoded ignore list
+        if (!isBypassed) {
+          isBypassed = IGNORE_SITES.some(site => tabUrl.includes(site));
+        }
+
+        sendResponse({ hostname, isBypassed });
+      } catch (err) {
+        console.error('[RakshaNetra BG] CHECK_SITE_STATUS error:', err);
+        sendResponse({ hostname: '', isBypassed: false });
       }
     })();
     return true;

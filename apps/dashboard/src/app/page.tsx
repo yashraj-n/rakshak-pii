@@ -40,6 +40,13 @@ export default function LandingPage() {
   const { data: user, isLoading } = useCurrentUser();
   const [heroTyped, setHeroTyped] = useState(false);
 
+  // Session Guard: Auto-redirect if already logged in
+  React.useEffect(() => {
+    if (user && !isLoading) {
+      router.push("/overview");
+    }
+  }, [user, isLoading, router]);
+
   const handleDashboardAccess = (e: React.MouseEvent) => {
     e.preventDefault();
     if (user) {
