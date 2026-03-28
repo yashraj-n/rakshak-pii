@@ -254,6 +254,62 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   // ── Dashboard Interaction ──
 
+  $("btn-site-control")?.addEventListener("click", () => {
+    $("site-control-panel")?.classList.remove("translate-y-[110%]");
+  });
+
+  $("btn-close-site-control")?.addEventListener("click", () => {
+    $("site-control-panel")?.classList.add("translate-y-[110%]");
+  });
+
+  $("site-control-toggle")?.addEventListener("click", function() {
+    this.classList.toggle("active");
+    this.classList.toggle("inactive");
+    
+    const thumb = this.querySelector(".site-toggle-thumb") as HTMLSpanElement;
+    const textEl = $("current-domain-text");
+    
+    if (this.classList.contains("active")) {
+      this.classList.remove("bg-dark-surface");
+      this.classList.add("bg-risk-low");
+      if (thumb) thumb.style.transform = "translateX(0px)";
+      if (textEl) textEl.textContent = "Global Coverage Active";
+    } else {
+      this.classList.add("bg-dark-surface");
+      this.classList.remove("bg-risk-low");
+      if (thumb) thumb.style.transform = "translateX(-20px)";
+      if (textEl) textEl.textContent = "Disabled for this site";
+    }
+  });
+
+  $("btn-add-exempt-domain")?.addEventListener("click", () => {
+    const input = $("new-exempt-domain") as HTMLInputElement;
+    const list = $("exempt-domains-list");
+    if (!input || !list || !input.value.trim()) return;
+
+    const domain = input.value.trim();
+    input.value = "";
+
+    const chip = document.createElement("span");
+    chip.className = "inline-flex items-center gap-1.5 px-2 py-1 rounded border border-[#3FBF7F]/30 bg-[#3FBF7F]/10 text-[10px] text-[#3FBF7F] font-mono group transition-colors hover:border-[#3FBF7F]";
+    chip.innerHTML = `
+      ${domain}
+      <button class="hover:text-risk-high transition-colors focus:outline-none group-hover:block"><svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg></button>
+    `;
+
+    chip.querySelector("button")?.addEventListener("click", () => {
+      chip.remove();
+    });
+
+    list.appendChild(chip);
+  });
+
+  $("exempt-domains-list")?.querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", function() {
+      this.parentElement?.remove();
+    });
+  });
+
   $("protection-toggle")?.addEventListener("click", async () => {
     const current = await readStorage();
     const nextEnabled = !(current.enabled !== false);
