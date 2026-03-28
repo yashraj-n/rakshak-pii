@@ -248,16 +248,16 @@ function entityRow(e: InferenceResponseEntity): string {
   const escaped = e.word.replace(/</g, "&lt;").replace(/>/g, "&gt;");
   
   // Define high-risk patterns based on standard PII categories
-  const isHighRisk = ['PAN', 'AADHAAR', 'CREDIT_CARD', 'EMAIL_ADDRESS', 'PHONE_NUMBER'].includes(e.entity);
+  const isHighRisk = ['PAN', 'AADHAAR', 'CREDIT_CARD', 'EMAIL_ADDRESS', 'PHONE_NUMBER'].indexOf(e.entity) !== -1;
   const dotClass = isHighRisk ? 'dot-high-risk' : 'dot-safe';
   const scoreClass = scoreNum >= 95 ? 'score-high' : 'score-low';
 
-  return \`<div class="row">
-    <div class="status-dot \${dotClass}"></div>
-    <span class="word" title="\${escaped}">\${escaped}</span>
-    <span class="label">\${e.entity}</span>
-    <span class="score \${scoreClass}">\${pct}%</span>
-  </div>\`;
+  return `<div class="row">
+    <div class="status-dot ${dotClass}"></div>
+    <span class="word" title="${escaped}">${escaped}</span>
+    <span class="label">${e.entity}</span>
+    <span class="score ${scoreClass}">${pct}%</span>
+  </div>`;
 }
 
 export function showRedactionPrompt(
@@ -276,22 +276,22 @@ export function showRedactionPrompt(
     const rows = entities.map(entityRow).join("");
     const plural = entities.length !== 1 ? "items" : "item";
 
-    const iconSvg = \`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    const iconSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
       <circle cx="12" cy="11" r="3"></circle>
-    </svg>\`;
+    </svg>`;
 
-    shadow.innerHTML = \`
-      <style>\${STYLES}</style>
+    shadow.innerHTML = `
+      <style>${STYLES}</style>
       <div class="backdrop">
         <div class="card">
           <div class="content-wrapper">
             <div class="header">
-              <div class="header-icon">\${iconSvg}</div>
+              <div class="header-icon">${iconSvg}</div>
               <span class="title">Sensitive Data Detected</span>
-              <span class="count">\${entities.length} \${plural}</span>
+              <span class="count">${entities.length} ${plural}</span>
             </div>
-            <div class="entity-list">\${rows}</div>
+            <div class="entity-list">${rows}</div>
             <div class="actions">
               <button class="btn btn-keep" data-action="keep">Keep Original</button>
               <button class="btn btn-redact" data-action="redact">Redact</button>
@@ -299,7 +299,7 @@ export function showRedactionPrompt(
           </div>
         </div>
       </div>
-    \`;
+    `;
 
     shadow
       .querySelector('[data-action="keep"]')!
