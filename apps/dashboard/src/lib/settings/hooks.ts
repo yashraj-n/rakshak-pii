@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getJwt } from '@/lib/auth/token';
-import { fetchSettings, updateSettings } from './api';
+import { fetchSettings, updateSettings, triggerManualDigest } from './api';
 import type { Settings, UpdateSettingsRequest, SettingsResponse } from './types';
 
 const SETTINGS_QUERY_KEY = ['settings'];
@@ -26,5 +26,11 @@ export function useUpdateSettingsMutation() {
     onSuccess: (data) => {
       queryClient.setQueryData<Settings>(SETTINGS_QUERY_KEY, data.settings);
     },
+  });
+}
+
+export function useTriggerManualDigestMutation() {
+  return useMutation({
+    mutationFn: triggerManualDigest,
   });
 }

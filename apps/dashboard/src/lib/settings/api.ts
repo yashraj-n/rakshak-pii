@@ -44,3 +44,23 @@ export async function updateSettings(
 
   return body as SettingsResponse;
 }
+
+export async function triggerManualDigest(): Promise<{
+  success: true;
+  employeesInvolved: number;
+  totalIncidents: number;
+  timestamp: string;
+}> {
+  const response = await fetch('/api/admin/settings/send-digest', {
+    method: 'POST',
+    headers: getAuthHeader(),
+  });
+
+  const body = await response.json();
+
+  if (!response.ok) {
+    throw new Error(body.error ?? 'Failed to trigger digest');
+  }
+
+  return body;
+}
