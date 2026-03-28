@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Badge } from "@/components/ui/badge";
 import { X, Plus, Bell, Sliders, Loader2, Check } from "lucide-react";
-import { useSettingsQuery, useUpdateSettingsMutation } from "@/lib/settings/hooks";
+import { useSettingsQuery, useUpdateSettingsMutation, useTriggerManualDigestMutation } from "@/lib/settings/hooks";
 import type { RedactionSensitivity, DigestFrequency } from "@/lib/settings/types";
 
 /* ── Map DB values ↔ radio values ── */
@@ -35,6 +35,7 @@ export default function SettingsPage() {
   /* ── Server state ── */
   const settingsQuery = useSettingsQuery();
   const mutation = useUpdateSettingsMutation();
+  const triggerMutation = useTriggerManualDigestMutation();
 
   /* ── Local form state ── */
   const [alertEmails, setAlertEmails] = useState<string[]>([]);
@@ -52,6 +53,16 @@ export default function SettingsPage() {
       setDigestFrequency(settingsQuery.data.digestFrequency ?? "none");
     }
   }, [settingsQuery.data]);
+
+  /* Reset manual trigger success state after a delay */
+  useEffect(() => {
+    if (triggerMutation.isSuccess) {
+      const timer = setTimeout(() => {
+        triggerMutation.reset();
+      }, 5000); // 5 seconds is standard for UI resets
+      return () => clearTimeout(timer);
+    }
+  }, [triggerMutation.isSuccess]);
 
   /* ── Handlers ── */
   const handleAddEmail = () => {
@@ -89,6 +100,19 @@ export default function SettingsPage() {
           setTimeout(() => setGeneralSaved(false), 2500);
         },
       },
+    );
+  };
+
+  const handleSendNow = () => {
+    // 1. Save all pending alert settings first
+    mutation.mutate(
+      { reportEmails: alertEmails, digestFrequency },
+      {
+        onSuccess: () => {
+          // 2. Only after saving successfully, trigger the digest send
+          triggerMutation.mutate();
+        },
+      }
     );
   };
 
@@ -255,7 +279,35 @@ export default function SettingsPage() {
                     <option value="1d">Every Day</option>
                     <option value="1w">Every Week</option>
                   </select>
+
+                  <Button
+                    onClick={handleSendNow}
+                    disabled={triggerMutation.isPending || mutation.isPending || digestFrequency === "none"}
+                    className="h-12 px-6 rounded-xl text-sm font-bold flex items-center gap-2 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
+                    style={{
+                      background: triggerMutation.isSuccess ? "#3FAF7A" : "#E05252",
+                      color: "#FFFFFF",
+                      boxShadow: triggerMutation.isSuccess 
+                        ? "0 4px 12px rgba(63, 175, 122, 0.2)" 
+                        : "0 4px 12px rgba(224, 82, 82, 0.2)"
+                    }}
+                  >
+                    {triggerMutation.isPending ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : triggerMutation.isSuccess ? (
+                      <Check className="w-4 h-4" />
+                    ) : (
+                      <Bell className="w-4 h-4" />
+                    )}
+                    {triggerMutation.isPending ? "Sending..." : triggerMutation.isSuccess ? "Sent!" : "Send Now"}
+                  </Button>
                 </div>
+
+                {triggerMutation.isError && (
+                  <p className="text-xs font-medium" style={{ color: "#E05252" }}>
+                    Error: {triggerMutation.error.message}
+                  </p>
+                )}
 
                 {digestFrequency !== "none" && (
                   <div
