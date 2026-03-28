@@ -25,6 +25,23 @@ export interface Employee {
 
 interface EmployeeTableProps {
   employees: Employee[];
+  searchQuery?: string;
+}
+
+function HighlightText({ text, query }: { text: string; query: string }) {
+  if (!query) return <>{text}</>;
+  const parts = text.split(new RegExp(`(${query})`, 'gi'));
+  return (
+    <>
+      {parts.map((part, i) =>
+        part.toLowerCase() === query.toLowerCase() ? (
+          <span key={i} className="bg-[#C6A85E]/20 text-[#C6A85E] rounded-sm px-[2px] font-semibold">{part}</span>
+        ) : (
+          part
+        )
+      )}
+    </>
+  );
 }
 
 function CopyButton({ text }: { text: string }) {
@@ -40,7 +57,7 @@ function CopyButton({ text }: { text: string }) {
     <Button
       variant="ghost"
       size="icon"
-      className="h-7 w-7 hover:bg-[#1A1D24]"
+      className="h-7 w-7 hover:bg-[#1A1D24] btn-soc-node"
       style={{ color: "#9AA0A6" }}
       onClick={handleCopy}
     >
@@ -53,7 +70,7 @@ function CopyButton({ text }: { text: string }) {
   );
 }
 
-export function EmployeeTable({ employees }: EmployeeTableProps) {
+export function EmployeeTable({ employees, searchQuery = "" }: EmployeeTableProps) {
   return (
     <div className="w-full">
       <Table className="[&_tr]:border-b-[rgba(42,47,58,0.15)]">
@@ -111,12 +128,12 @@ export function EmployeeTable({ employees }: EmployeeTableProps) {
                         .slice(0, 2)}
                     </div>
                     <span className="font-medium" style={{ color: "#EDEDED" }}>
-                      {emp.name}
+                      <HighlightText text={emp.name} query={searchQuery} />
                     </span>
                   </div>
                 </TableCell>
                 <TableCell className="text-sm" style={{ color: "#9AA0A6" }}>
-                  {emp.email}
+                  <HighlightText text={emp.email} query={searchQuery} />
                 </TableCell>
                 <TableCell>
                   <div className="flex items-center gap-1.5">
@@ -127,7 +144,7 @@ export function EmployeeTable({ employees }: EmployeeTableProps) {
                         color: "#9AA0A6",
                       }}
                     >
-                      {emp.enterpriseCode.substring(0, 9)}****
+                      <HighlightText text={`${emp.enterpriseCode.substring(0, 9)}****`} query={searchQuery} />
                     </code>
                     <CopyButton text={emp.enterpriseCode} />
                   </div>
@@ -149,7 +166,7 @@ export function EmployeeTable({ employees }: EmployeeTableProps) {
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="gap-1.5 hover:bg-[#1A1D24]"
+                    className="gap-1.5 hover:bg-[#1A1D24] btn-soc-node"
                     style={{ color: "#9AA0A6" }}
                     render={<Link href={`/activity?employee=${emp.id}`} />}
                   >

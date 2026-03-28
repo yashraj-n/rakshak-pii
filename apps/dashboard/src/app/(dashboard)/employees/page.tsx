@@ -3,9 +3,9 @@
 import React, { useState } from "react";
 import { EmployeeTable, type Employee } from "@/components/dashboard/EmployeeTable";
 import { EmployeeModal } from "@/components/dashboard/EmployeeModal";
-import { UserPlus } from "lucide-react";
+import { PolicyControlPanel } from "@/components/dashboard/PolicyControlPanel";
+import { UserPlus, Search, X } from "lucide-react";
 import { useCreateEmployeeMutation, useEmployeesQuery } from "@/lib/employee/hooks";
-import { Search } from "lucide-react";
 import { ScrollReveal } from "@/components/21st/scroll-reveal";
 import { TypingAnimation } from "@/components/21st/typing-animation";
 
@@ -13,6 +13,8 @@ export default function EmployeesPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [createdEnterpriseCode, setCreatedEnterpriseCode] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+  
   const employeesQuery = useEmployeesQuery();
   const createEmployeeMutation = useCreateEmployeeMutation();
 
@@ -28,13 +30,19 @@ export default function EmployeesPage() {
     });
   };
 
-  const employees: Employee[] = (employeesQuery.data ?? []).map((e) => ({
+  const allEmployees: Employee[] = (employeesQuery.data ?? []).map((e) => ({
     id: e.id,
     name: e.name,
     email: e.email,
     enterpriseCode: e.enterpriseCode,
     status: e.status,
   }));
+
+  const filteredEmployees = allEmployees.filter(emp => 
+    emp.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    emp.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    emp.enterpriseCode.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   return (
     <div className="px-8 py-6 space-y-6 w-full">
@@ -51,17 +59,23 @@ export default function EmployeesPage() {
           </div>
           <div className="flex gap-4 items-center self-start md:self-auto mt-2 md:mt-0">
             <div className="relative group hidden sm:block">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9AA0A6]" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9AA0A6] group-focus-within:text-[#C6A85E] transition-colors" />
               <input
-                className="h-11 w-64 rounded-xl pl-10 pr-4 text-sm outline-none transition-all duration-300 placeholder:text-[#9AA0A6]/50 gold-focus-ring"
-                style={{
-                  background: "#12141A",
-                  border: "1px solid rgba(42, 47, 58, 0.4)",
-                  color: "#EDEDED",
-                }}
-                placeholder="Search active personnel..."
+                className="h-11 w-72 rounded-xl pl-10 pr-10 text-sm outline-none transition-all duration-300 placeholder:text-[#9AA0A6]/50 bg-[#12141A] border border-[#2A2F3A]/40 focus:border-[#C6A85E]/50 focus:ring-1 focus:ring-[#C6A85E]/20"
+                style={{ color: "#EDEDED" }}
+                placeholder="Search name, email, or code..."
                 type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
               />
+              {searchQuery && (
+                <button 
+                  onClick={() => setSearchQuery("")}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9AA0A6] hover:text-[#EDEDED] transition-colors"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
             </div>
             <button
               onClick={() => {
@@ -88,8 +102,11 @@ export default function EmployeesPage() {
       ) : employeesQuery.isError ? (
         <div className="text-sm" style={{ color: "#E05252" }}>{employeesQuery.error.message}</div>
       ) : (
-        <EmployeeTable employees={employees} />
+        <EmployeeTable employees={filteredEmployees} searchQuery={searchQuery} />
       )}
+
+      {/* Policy Control Panel */}
+      <PolicyControlPanel />
 
       {/* Modal */}
       <EmployeeModal
