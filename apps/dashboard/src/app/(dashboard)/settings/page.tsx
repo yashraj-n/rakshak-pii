@@ -136,215 +136,215 @@ export default function SettingsPage() {
 
             {/* ── Alerts Tab ── */}
             <TabsContent value="alerts" className="space-y-6 outline-none">
-                  <div
-                    className="rounded-[22px] p-8 space-y-8 bg-[#0F1115]"
-                    style={{ border: "1px solid rgba(42, 47, 58, 0.1)" }}
-                  >
-                    <div>
-                      <h3 className="text-xl font-bold mb-2 tracking-tight flex items-center gap-2" style={{ color: "#EDEDED" }}>
-                        Threat Broadcast Targets
-                      </h3>
-                      <p className="text-sm" style={{ color: "#9AA0A6" }}>
-                        Assign priority personnel to receive real-time notifications when critical prompt injections or PII extractions occur.
-                      </p>
-                    </div>
+              <div
+                className="rounded-[22px] p-8 space-y-8 bg-[#0F1115]"
+                style={{ border: "1px solid rgba(42, 47, 58, 0.1)" }}
+              >
+                <div>
+                  <h3 className="text-xl font-bold mb-2 tracking-tight flex items-center gap-2" style={{ color: "#EDEDED" }}>
+                    Threat Broadcast Targets
+                  </h3>
+                  <p className="text-sm" style={{ color: "#9AA0A6" }}>
+                    Assign priority personnel to receive real-time notifications when critical prompt injections or PII extractions occur.
+                  </p>
+                </div>
 
-                    <div className="flex flex-col gap-4">
-                      {/* Email chips */}
-                      <div className="flex flex-wrap gap-3 min-h-[48px] p-4 rounded-xl bg-[#0A0A0A] border border-[#2A2F3A]/40 shadow-inner">
-                        {alertEmails.length === 0 && (
-                          <span className="text-sm text-[#9AA0A6]/50 my-auto italic">No broadcast targets configured...</span>
-                        )}
-                        {alertEmails.map((email) => (
-                          <motion.div
-                            key={email}
-                            initial={{ opacity: 0, scale: 0.9 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            exit={{ opacity: 0, scale: 0.9 }}
-                            layout
-                          >
-                            <Badge
-                              variant="secondary"
-                              className="pl-4 pr-2 py-2 gap-2 text-sm font-medium rounded-lg"
-                              style={{
-                                background: "rgba(198, 168, 94, 0.05)",
-                                color: "#EDEDED",
-                                border: "1px solid rgba(198, 168, 94, 0.2)",
-                              }}
-                            >
-                              {email}
-                              <button
-                                onClick={() => handleRemoveEmail(email)}
-                                className="ml-1 rounded-md p-1 transition-colors duration-200 hover:bg-[#E05252]/20 hover:text-[#E05252] text-[#9AA0A6]"
-                              >
-                                <X className="w-3.5 h-3.5" />
-                              </button>
-                            </Badge>
-                          </motion.div>
-                        ))}
-                      </div>
-
-                      {/* Add email */}
-                      <div className="flex gap-4 mt-2">
-                        <Input
-                          placeholder="aarav.sharma@rakshak-ai.in"
-                          value={newEmail}
-                          onChange={(e) => setNewEmail(e.target.value)}
-                          onKeyDown={(e) => e.key === "Enter" && handleAddEmail()}
-                          className="flex-1 h-12 text-md gold-focus-ring"
-                          style={{
-                            background: "rgba(26, 29, 36, 0.5)",
-                            borderColor: "rgba(42, 47, 58, 0.5)",
-                            color: "#EDEDED",
-                          }}
-                        />
-                        <Button
-                          onClick={handleAddEmail}
+                <div className="flex flex-col gap-4">
+                  {/* Email chips */}
+                  <div className="flex flex-wrap gap-3 min-h-[48px] p-4 rounded-xl bg-[#0A0A0A] border border-[#2A2F3A]/40 shadow-inner">
+                    {alertEmails.length === 0 && (
+                      <span className="text-sm text-[#9AA0A6]/50 my-auto italic">No broadcast targets configured...</span>
+                    )}
+                    {alertEmails.map((email) => (
+                      <motion.div
+                        key={email}
+                        initial={{ opacity: 0, scale: 0.9 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.9 }}
+                        layout
+                      >
+                        <Badge
                           variant="secondary"
-                          className="gap-2 h-12 px-6 font-semibold transition-all hover:bg-[#C6A85E]/10"
+                          className="pl-4 pr-2 py-2 gap-2 text-sm font-medium rounded-lg"
                           style={{
-                            background: "transparent",
-                            border: "1px solid rgba(198, 168, 94, 0.4)",
-                            color: "#C6A85E",
+                            background: "rgba(198, 168, 94, 0.05)",
+                            color: "#EDEDED",
+                            border: "1px solid rgba(198, 168, 94, 0.2)",
                           }}
                         >
-                          <Plus className="w-4 h-4" />
-                          Target
-                        </Button>
-                      </div>
-                    </div>
-
-                    {mutation.isError && (
-                      <div className="p-3 rounded-lg text-sm bg-[#E05252]/10 border border-[#E05252]/20 text-[#E05252]">
-                        {mutation.error.message}
-                      </div>
-                    )}
-
-                    <div className="pt-4 border-t border-[#2A2F3A]/30 flex items-center justify-end">
-                      <Button
-                        onClick={saveAlerts}
-                        disabled={mutation.isPending}
-                        className="font-bold gap-2 h-12 px-8 min-w-[200px]"
-                        style={{ background: "#C6A85E", color: "#0A0A0A" }}
-                      >
-                        {mutation.isPending ? (
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                        ) : alertsSaved ? (
-                          <Check className="w-4 h-4" />
-                        ) : null}
-                        {alertsSaved ? "Synchronized" : "Add-email"}
-                      </Button>
-                    </div>
+                          {email}
+                          <button
+                            onClick={() => handleRemoveEmail(email)}
+                            className="ml-1 rounded-md p-1 transition-colors duration-200 hover:bg-[#E05252]/20 hover:text-[#E05252] text-[#9AA0A6]"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </Badge>
+                      </motion.div>
+                    ))}
                   </div>
+
+                  {/* Add email */}
+                  <div className="flex gap-4 mt-2">
+                    <Input
+                      placeholder="aarav.sharma@rakshak-ai.in"
+                      value={newEmail}
+                      onChange={(e) => setNewEmail(e.target.value)}
+                      onKeyDown={(e) => e.key === "Enter" && handleAddEmail()}
+                      className="flex-1 h-12 text-md gold-focus-ring"
+                      style={{
+                        background: "rgba(26, 29, 36, 0.5)",
+                        borderColor: "rgba(42, 47, 58, 0.5)",
+                        color: "#EDEDED",
+                      }}
+                    />
+                    <Button
+                      onClick={handleAddEmail}
+                      variant="secondary"
+                      className="gap-2 h-12 px-6 font-semibold transition-all hover:bg-[#C6A85E]/10"
+                      style={{
+                        background: "transparent",
+                        border: "1px solid rgba(198, 168, 94, 0.4)",
+                        color: "#C6A85E",
+                      }}
+                    >
+                      <Plus className="w-4 h-4" />
+                      Target
+                    </Button>
+                  </div>
+                </div>
+
+                {mutation.isError && (
+                  <div className="p-3 rounded-lg text-sm bg-[#E05252]/10 border border-[#E05252]/20 text-[#E05252]">
+                    {mutation.error.message}
+                  </div>
+                )}
+
+                <div className="pt-4 border-t border-[#2A2F3A]/30 flex items-center justify-end">
+                  <Button
+                    onClick={saveAlerts}
+                    disabled={mutation.isPending}
+                    className="font-bold gap-2 h-12 px-8 min-w-[200px]"
+                    style={{ background: "#C6A85E", color: "#0A0A0A" }}
+                  >
+                    {mutation.isPending ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : alertsSaved ? (
+                      <Check className="w-4 h-4" />
+                    ) : null}
+                    {alertsSaved ? "Synchronized" : "Add-email"}
+                  </Button>
+                </div>
+              </div>
             </TabsContent>
 
             {/* ── General Tab ── */}
             <TabsContent value="general" className="space-y-6 outline-none">
-                  <div
-                    className="rounded-[22px] p-8 space-y-8 bg-[#0F1115]"
-                    style={{ border: "1px solid rgba(42, 47, 58, 0.1)" }}
-                  >
-                    <div>
-                      <h3 className="text-xl font-bold mb-2 tracking-tight flex items-center gap-2" style={{ color: "#EDEDED" }}>
-                        Neural Redaction Filter
-                      </h3>
-                      <p className="text-sm max-w-2xl" style={{ color: "#9AA0A6" }}>
-                        Tune the aggressiveness of the on-device AI model. Higher sensitivity prevents more hypothetical leaks but can increase false positives in ambiguous contexts.
-                      </p>
-                    </div>
+              <div
+                className="rounded-[22px] p-8 space-y-8 bg-[#0F1115]"
+                style={{ border: "1px solid rgba(42, 47, 58, 0.1)" }}
+              >
+                <div>
+                  <h3 className="text-xl font-bold mb-2 tracking-tight flex items-center gap-2" style={{ color: "#EDEDED" }}>
+                    Neural Redaction Filter
+                  </h3>
+                  <p className="text-sm max-w-2xl" style={{ color: "#9AA0A6" }}>
+                    Tune the aggressiveness of the on-device AI model. Higher sensitivity prevents more hypothetical leaks but can increase false positives in ambiguous contexts.
+                  </p>
+                </div>
 
-                    <div className="pt-2">
-                      <RadioGroup
-                        value={sensitivity}
-                        onValueChange={setSensitivity}
-                        className="grid grid-cols-1 md:grid-cols-3 gap-6"
+                <div className="pt-2">
+                  <RadioGroup
+                    value={sensitivity}
+                    onValueChange={setSensitivity}
+                    className="grid grid-cols-1 md:grid-cols-3 gap-6"
+                  >
+                    {[
+                      {
+                        value: "low",
+                        label: "Conservative",
+                        icon: "gpp_good",
+                        desc: "Flags verified high-confidence explicit PII structures.",
+                        color: "#4A90E2",
+                      },
+                      {
+                        value: "medium",
+                        label: "Balanced",
+                        icon: "gpp_maybe",
+                        desc: "Analyzes semantic context. Recommended for production.",
+                        color: "#E0B84C",
+                      },
+                      {
+                        value: "high",
+                        label: "Aggressive",
+                        icon: "gpp_bad",
+                        desc: "Flags obfuscated text, ciphered data, and edge cases.",
+                        color: "#E05252",
+                      },
+                    ].map((option) => (
+                      <label
+                        key={option.value}
+                        className="group flex flex-col items-center gap-3 p-6 rounded-2xl cursor-pointer transition-all duration-300 relative overflow-hidden"
+                        style={{
+                          background: sensitivity === option.value ? `${option.color}0A` : "#0A0A0A",
+                          border: `1px solid ${sensitivity === option.value
+                            ? `${option.color}60`
+                            : "rgba(42, 47, 58, 0.5)"
+                            }`,
+                          boxShadow: sensitivity === option.value ? `0 0 30px -10px ${option.color}40` : 'none',
+                        }}
                       >
-                        {[
-                          {
-                            value: "low",
-                            label: "Conservative",
-                            icon: "gpp_good",
-                            desc: "Flags verified high-confidence explicit PII structures.",
-                            color: "#4A90E2",
-                          },
-                          {
-                            value: "medium",
-                            label: "Balanced",
-                            icon: "gpp_maybe",
-                            desc: "Analyzes semantic context. Recommended for production.",
-                            color: "#E0B84C",
-                          },
-                          {
-                            value: "high",
-                            label: "Aggressive",
-                            icon: "gpp_bad",
-                            desc: "Flags obfuscated text, ciphered data, and edge cases.",
-                            color: "#E05252",
-                          },
-                        ].map((option) => (
-                          <label
-                            key={option.value}
-                            className="group flex flex-col items-center gap-3 p-6 rounded-2xl cursor-pointer transition-all duration-300 relative overflow-hidden"
+                        <RadioGroupItem value={option.value} className="sr-only" />
+                        <span
+                          className="relative z-10 flex flex-col items-center gap-3"
+                        >
+                          <div
+                            className="w-12 h-12 rounded-full flex items-center justify-center transition-colors"
                             style={{
-                              background: sensitivity === option.value ? `${option.color}0A` : "#0A0A0A",
-                              border: `1px solid ${sensitivity === option.value
-                                ? `${option.color}60`
-                                : "rgba(42, 47, 58, 0.5)"
-                                }`,
-                              boxShadow: sensitivity === option.value ? `0 0 30px -10px ${option.color}40` : 'none',
+                              background: sensitivity === option.value ? `${option.color}15` : 'rgba(42, 47, 58, 0.4)',
+                              color: sensitivity === option.value ? option.color : '#9AA0A6',
                             }}
                           >
-                            <RadioGroupItem value={option.value} className="sr-only" />
-                            <span
-                              className="relative z-10 flex flex-col items-center gap-3"
-                            >
-                              <div
-                                className="w-12 h-12 rounded-full flex items-center justify-center transition-colors"
-                                style={{
-                                  background: sensitivity === option.value ? `${option.color}15` : 'rgba(42, 47, 58, 0.4)',
-                                  color: sensitivity === option.value ? option.color : '#9AA0A6',
-                                }}
-                              >
-                                <span className="material-symbols-outlined text-2xl">{option.icon}</span>
-                              </div>
-                              <span
-                                className="text-base font-bold tracking-wide uppercase transition-colors"
-                                style={{ color: sensitivity === option.value ? option.color : "#EDEDED" }}
-                              >
-                                {option.label}
-                              </span>
-                            </span>
-                            <span className="relative z-10 text-xs text-center leading-relaxed mt-2" style={{ color: "#9AA0A6" }}>
-                              {option.desc}
-                            </span>
-                          </label>
-                        ))}
-                      </RadioGroup>
-                    </div>
+                            <span className="material-symbols-outlined text-2xl">{option.icon}</span>
+                          </div>
+                          <span
+                            className="text-base font-bold tracking-wide uppercase transition-colors"
+                            style={{ color: sensitivity === option.value ? option.color : "#EDEDED" }}
+                          >
+                            {option.label}
+                          </span>
+                        </span>
+                        <span className="relative z-10 text-xs text-center leading-relaxed mt-2" style={{ color: "#9AA0A6" }}>
+                          {option.desc}
+                        </span>
+                      </label>
+                    ))}
+                  </RadioGroup>
+                </div>
 
-                    {mutation.isError && (
-                      <div className="p-3 rounded-lg text-sm bg-[#E05252]/10 border border-[#E05252]/20 text-[#E05252]">
-                        {mutation.error.message}
-                      </div>
-                    )}
-
-                    <div className="pt-6 border-t border-[#2A2F3A]/30 flex flex-col">
-                      <Button
-                        onClick={saveGeneral}
-                        disabled={mutation.isPending}
-                        className="font-bold gap-2 h-12 px-8 self-end min-w-[200px]"
-                        style={{ background: "#C6A85E", color: "#0A0A0A" }}
-                      >
-                        {mutation.isPending ? (
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                        ) : generalSaved ? (
-                          <Check className="w-4 h-4" />
-                        ) : null}
-                        {generalSaved ? "Synchronized" : "Save "}
-                      </Button>
-                    </div>
+                {mutation.isError && (
+                  <div className="p-3 rounded-lg text-sm bg-[#E05252]/10 border border-[#E05252]/20 text-[#E05252]">
+                    {mutation.error.message}
                   </div>
-              </TabsContent>
+                )}
+
+                <div className="pt-6 border-t border-[#2A2F3A]/30 flex flex-col">
+                  <Button
+                    onClick={saveGeneral}
+                    disabled={mutation.isPending}
+                    className="font-bold gap-2 h-12 px-8 self-end min-w-[200px]"
+                    style={{ background: "#C6A85E", color: "#0A0A0A" }}
+                  >
+                    {mutation.isPending ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : generalSaved ? (
+                      <Check className="w-4 h-4" />
+                    ) : null}
+                    {generalSaved ? "Synchronized" : "Save Changes"}
+                  </Button>
+                </div>
+              </div>
+            </TabsContent>
           </Tabs>
         </ScrollReveal>
       )}

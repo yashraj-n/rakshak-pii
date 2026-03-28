@@ -76,7 +76,7 @@ export default function EmployeesPage() {
               }}
             >
               <UserPlus className="w-4 h-4" />
-              Provision Access
+              Add Employee
             </button>
           </div>
         </div>
