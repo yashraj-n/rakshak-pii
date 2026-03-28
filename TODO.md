@@ -1,11 +1,16 @@
 # HIGH
+- Remove 86/100 risk assessment  
+- Rmeove enterprise score from table
+- Fix detection type UI also in dashboard 
+- Filter By User
+- Summary Button in settings
+- PDF redaction also
+- Allowlist domains in extensions
+- Allowlist from enterprise dashboard
   
 # LOW
 
-- EOD Summary email
-- Image
 - RAG + chatbot
-- UI Changes
 
 
 ```
