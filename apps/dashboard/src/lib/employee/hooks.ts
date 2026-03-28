@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getJwt } from '@/lib/auth/token';
-import { createEmployee, fetchEmployees } from './api';
-import type { Employee, EmployeeCreateInput } from './types';
+import { createEmployee, fetchEmployees, updateEmployeeDomains } from './api';
+import type { Employee, EmployeeCreateInput, UpdateDomainsInput } from './types';
 
 export function useEmployeesQuery() {
   return useQuery<Employee[], Error>({
@@ -29,3 +29,18 @@ export function useCreateEmployeeMutation() {
     },
   });
 }
+
+export function useUpdateDomainsMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation<Employee, Error, UpdateDomainsInput>({
+    mutationFn: async (input) => {
+      const res = await updateEmployeeDomains(input);
+      return res.employee;
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['employees'] });
+    },
+  });
+}
+

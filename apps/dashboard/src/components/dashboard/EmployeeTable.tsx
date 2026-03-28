@@ -20,6 +20,7 @@ export interface Employee {
   email: string;
   enterpriseCode: string;
   status: "active" | "inactive";
+  allowedDomains?: string[];
   lastActive?: string;
 }
 

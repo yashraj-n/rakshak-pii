@@ -44,8 +44,54 @@ async function handleLogActivity(data: LogActivityPayload): Promise<{ success: b
   );
   return response.data;
 }
+/* ── Allowed Domains Cache (enterprise mode) ────────────────── */
+
+let cachedAllowedDomains: string[] | null = null;
+let domainsFetchPromise: Promise<string[]> | null = null;
+
+async function fetchAllowedDomains(enterpriseCode: string): Promise<string[]> {
+  try {
+    const response = await axios.get(
+      `${API_URL}/employee/domains`,
+      { params: { code: enterpriseCode } },
+    );
+    const domains = response.data?.allowedDomains ?? [];
+    cachedAllowedDomains = domains;
+    console.log('[RakshaNetra BG] Fetched allowed domains:', domains);
+    return domains;
+  } catch (err) {
+    console.error('[RakshaNetra BG] Failed to fetch allowed domains:', err);
+    return [];
+  }
+}
+
+function getAllowedDomains(enterpriseCode: string): Promise<string[]> {
+  if (cachedAllowedDomains !== null) {
+    return Promise.resolve(cachedAllowedDomains);
+  }
+  if (!domainsFetchPromise) {
+    domainsFetchPromise = fetchAllowedDomains(enterpriseCode).then(
+      (result) => { domainsFetchPromise = null; return result; },
+      (err) => { domainsFetchPromise = null; throw err; },
+    );
+  }
+  return domainsFetchPromise as Promise<string[]>;
+}
 
 chrome.runtime.onMessage.addListener((message, _, sendResponse) => {
+  if (message.type === 'FETCH_ALLOWED_DOMAINS') {
+    (async () => {
+      try {
+        const domains = await getAllowedDomains(message.enterpriseCode);
+        sendResponse({ success: true, allowedDomains: domains });
+      } catch (err) {
+        console.error('[RakshaNetra BG] FETCH_ALLOWED_DOMAINS error:', err);
+        sendResponse({ success: false, allowedDomains: [] });
+      }
+    })();
+    return true;
+  }
+
   if (message.type === 'LOG_ACTIVITY') {
     (async () => {
       try {

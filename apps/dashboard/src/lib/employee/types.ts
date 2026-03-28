@@ -7,6 +7,7 @@ export interface Employee {
   enterpriseCode: string;
   status: EmployeeStatus;
   companyId: string;
+  allowedDomains: string[];
   createdAt: string;
   updatedAt: string;
 }
@@ -16,12 +17,22 @@ export interface EmployeeCreateInput {
   email: string;
 }
 
+export interface UpdateDomainsInput {
+  employeeId: string;
+  allowedDomains: string[];
+}
+
 export interface EmployeesResponse {
   success: true;
   employees: Employee[];
 }
 
 export interface CreateEmployeeResponse {
+  success: true;
+  employee: Employee;
+}
+
+export interface UpdateDomainsResponse {
   success: true;
   employee: Employee;
 }

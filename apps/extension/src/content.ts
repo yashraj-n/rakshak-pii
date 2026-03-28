@@ -17,6 +17,56 @@ function readEnterpriseState(): Promise<EnterpriseState> {
   });
 }
 
+/* ── Enterprise Allowed Domains ──────────────────────────── */
+
+let enterpriseAllowedDomains: string[] | null = null;
+let domainsFetched = false;
+
+function fetchAllowedDomainsFromBackground(enterpriseCode: string): Promise<string[]> {
+  return new Promise((resolve) => {
+    chrome.runtime.sendMessage(
+      { type: 'FETCH_ALLOWED_DOMAINS', enterpriseCode },
+      (response) => {
+        if (chrome.runtime.lastError) {
+          console.error('[RakshaNetra] Failed to fetch allowed domains:', chrome.runtime.lastError.message);
+          resolve([]);
+          return;
+        }
+        resolve(response?.allowedDomains ?? []);
+      },
+    );
+  });
+}
+
+function isCurrentUrlAllowed(): boolean {
+  if (!enterpriseAllowedDomains || enterpriseAllowedDomains.length === 0) {
+    return false;
+  }
+  const hostname = window.location.hostname;
+  return enterpriseAllowedDomains.some((domain) => hostname === domain || hostname.endsWith('.' + domain));
+}
+
+// Fetch allowed domains once on content script init
+(async () => {
+  try {
+    const state = await readEnterpriseState();
+    if (state.mode === 'enterprise' && state.enterpriseKey) {
+      const domains = await fetchAllowedDomainsFromBackground(state.enterpriseKey);
+      enterpriseAllowedDomains = domains;
+      domainsFetched = true;
+      console.log('[RakshaNetra] Enterprise allowed domains loaded:', domains);
+
+      if (isCurrentUrlAllowed()) {
+        console.log(`[RakshaNetra] Domain "${window.location.hostname}" is in allowed list — redaction bypassed.`);
+      }
+    }
+  } catch (err) {
+    console.error('[RakshaNetra] Error fetching allowed domains:', err);
+  }
+})();
+
+/* ── Activity Logging ────────────────────────────────────── */
+
 function sendActivityLog(
   entities: InferenceResponseEntity[],
   text: string,
@@ -74,6 +124,10 @@ function isIgnoredSiteUrl(url: string): boolean {
 }
 
 function shouldBypassRedaction(): boolean {
+  // Check enterprise allowed domains first
+  if (isCurrentUrlAllowed()) {
+    return true;
+  }
   return isIgnoredSiteUrl(window.location.href);
 }
 
