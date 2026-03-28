@@ -14,6 +14,12 @@ export const imageInferenceRequestSchema = z.object({
 
 export type ImageInferenceRequest = z.infer<typeof imageInferenceRequestSchema>;
 
+export const pdfInferenceRequestSchema = z.object({
+  pdf: z.string(), // base64 encoded PDF or data URL
+});
+
+export type PdfInferenceRequest = z.infer<typeof pdfInferenceRequestSchema>;
+
 export type SeverityLevel = 'LOW' | 'MEDIUM' | 'HIGH';
 
 export type InferenceResponseEntity = {
