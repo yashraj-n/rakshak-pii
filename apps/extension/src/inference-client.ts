@@ -1,4 +1,4 @@
-import type { InferenceSchema, InferenceResponse } from "@yashrajn-cipathon/common";
+import type { InferenceSchema, InferenceResponse, InferenceResponseEntity } from "@yashrajn-cipathon/common";
 
 export function getInferenceResult(
   text: string,
@@ -17,6 +17,28 @@ export function getInferenceResult(
         }
         if (response?.redacted != null && Array.isArray(response?.entities)) {
           resolve(response as InferenceResponse);
+          return;
+        }
+        resolve(undefined);
+      },
+    );
+  });
+}
+
+export function redactImage(
+  imageBase64: string
+): Promise<{ imageBase64: string; entities: InferenceResponseEntity[] } | undefined> {
+  return new Promise((resolve) => {
+    chrome.runtime.sendMessage(
+      { type: "REDACT_IMAGE", payload: imageBase64 },
+      (response) => {
+        if (chrome.runtime.lastError) {
+          console.error(chrome.runtime.lastError.message);
+          resolve(undefined);
+          return;
+        }
+        if (response?.success && response?.imageBase64) {
+          resolve({ imageBase64: response.imageBase64, entities: response.entities || [] });
           return;
         }
         resolve(undefined);

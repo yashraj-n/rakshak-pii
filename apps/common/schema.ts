@@ -8,6 +8,12 @@ export const inferenceSchema = z.object({
 
 export type InferenceSchema = z.infer<typeof inferenceSchema>;
 
+export const imageInferenceRequestSchema = z.object({
+  image: z.string(), // base64 encoded image or data URL
+});
+
+export type ImageInferenceRequest = z.infer<typeof imageInferenceRequestSchema>;
+
 export type SeverityLevel = 'LOW' | 'MEDIUM' | 'HIGH';
 
 export type InferenceResponseEntity = {
