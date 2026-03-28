@@ -118,7 +118,7 @@ export function EmployeeModal({
                 </Label>
                 <Input
                   id="emp-name"
-                  placeholder="John Doe"
+                  placeholder="Aarav Sharma"
                   value={name}
                   onChange={(e) => {
                     setName(e.target.value);
@@ -143,7 +143,7 @@ export function EmployeeModal({
                 <Input
                   id="emp-email"
                   type="email"
-                  placeholder="john@company.com"
+                  placeholder="aarav.sharma@rakshak.in"
                   value={email}
                   onChange={(e) => {
                     setEmail(e.target.value);
@@ -167,7 +167,7 @@ export function EmployeeModal({
                 style={{ background: "#C6A85E", color: "#0A0A0A" }}
                 disabled={isSubmitting}
               >
-                Generate Enterprise Code
+                Add Employee
               </Button>
             </form>
           ) : (

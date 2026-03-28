@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   AreaChart,
   Area,
@@ -14,6 +15,9 @@ import {
 import { useActivityLogsQuery } from '@/lib/activity/hooks';
 import type { ActivityLog } from '@/lib/activity/types';
 import { cn, computeRiskLevel, RISK_COLORS, type RiskLevel } from '@/lib/utils';
+import { ScrollReveal } from '@/components/21st/scroll-reveal';
+import { PulseDot } from '@/components/21st/pulse-dot';
+import { TypingAnimation } from '@/components/21st/typing-animation';
 
 function relativeTime(dateStr: string): string {
   const diff = Date.now() - new Date(dateStr).getTime();
@@ -70,7 +74,10 @@ function RiskBadge({ level }: { level: RiskLevel }) {
   const color = RISK_COLORS[level];
   return (
     <span
-      className="px-2 py-0.5 text-xs font-bold border rounded uppercase"
+      className={cn(
+        "px-2 py-0.5 text-xs font-bold border rounded uppercase",
+        level === 'HIGH' && "animate-pulse"
+      )}
       style={{ color, background: `${color}12`, borderColor: `${color}30` }}
     >
       {level}
@@ -82,7 +89,7 @@ function StatusDot({ status }: { status: 'blocked' | 'allowed' }) {
   const color = status === 'blocked' ? '#E05252' : '#3FAF7A';
   return (
     <div className="flex items-center gap-2">
-      <div className="w-1.5 h-1.5 rounded-full" style={{ background: color }} />
+      <PulseDot color={color} size={6} />
       <span className="font-medium capitalize" style={{ color: '#EDEDED' }}>
         {status}
       </span>
@@ -121,12 +128,60 @@ function CustomTooltip({
   );
 }
 
+// Staggered row animation variants
+const rowVariants = {
+  hidden: { opacity: 0, x: -20, filter: "blur(4px)" },
+  visible: (i: number) => ({
+    opacity: 1,
+    x: 0,
+    filter: "blur(0px)",
+    transition: {
+      delay: i * 0.04,
+      duration: 0.35,
+      ease: "easeOut" as const,
+    },
+  }),
+  exit: { opacity: 0, x: 20, transition: { duration: 0.2 } },
+};
+
+const expandVariants = {
+  hidden: {
+    opacity: 0,
+    height: 0,
+    paddingTop: 0,
+    paddingBottom: 0,
+  },
+  visible: {
+    opacity: 1,
+    height: "auto",
+    paddingTop: 8,
+    paddingBottom: 24,
+    transition: {
+      duration: 0.4,
+      ease: "easeOut" as const,
+      opacity: { delay: 0.1 },
+    },
+  },
+  exit: {
+    opacity: 0,
+    height: 0,
+    paddingTop: 0,
+    paddingBottom: 0,
+    transition: { duration: 0.3 },
+  },
+};
+
 export default function ActivityPage() {
   const logsQuery = useActivityLogsQuery({ limit: 100 });
   const logs = logsQuery.data ?? [];
 
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [filter, setFilter] = useState<string>('all');
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const trendData = useMemo(() => buildTrendData(logs), [logs]);
 
@@ -140,9 +195,10 @@ export default function ActivityPage() {
   if (logsQuery.isLoading) {
     return (
       <div className="px-8 py-6 w-full max-w-7xl mx-auto">
-        <p className="text-sm" style={{ color: '#9AA0A6' }}>
+        <div className="flex items-center gap-3 text-sm" style={{ color: '#9AA0A6' }}>
+          <div className="w-5 h-5 border-2 border-[#C6A85E]/30 border-t-[#C6A85E] rounded-full animate-spin" />
           Loading activity…
-        </p>
+        </div>
       </div>
     );
   }
@@ -159,107 +215,119 @@ export default function ActivityPage() {
 
   return (
     <div className="px-8 py-6 space-y-6 w-full max-w-7xl mx-auto">
-      <div className="space-y-4 mb-10">
-        <h2 className="text-2xl font-bold tracking-tight" style={{ color: '#EDEDED' }}>
-          Activity Analytics
-        </h2>
+      <ScrollReveal>
+        <div className="space-y-4 mb-10">
+          <h2 className="text-3xl font-bold tracking-tight" style={{ color: '#EDEDED' }}>
+            <TypingAnimation text="Activity Intelligence" speed={40} cursor={false} />
+          </h2>
 
-        <div className="surface-card p-6">
-          <div className="flex justify-between items-start mb-6">
-            <div>
-              <h3
-                className="text-xs font-bold uppercase tracking-wider"
-                style={{ color: '#EDEDED' }}
-              >
-                Activity Trends
-              </h3>
-              <p className="text-xs mt-1" style={{ color: '#9AA0A6' }}>
-                Typed vs Pasted interactions (7-day window)
-              </p>
+          <div className="surface-card p-6">
+            <div className="flex justify-between items-start mb-6">
+              <div>
+                <h3
+                  className="text-xs font-bold uppercase tracking-wider"
+                  style={{ color: '#EDEDED' }}
+                >
+                  Activity Trends
+                </h3>
+                <p className="text-xs mt-1" style={{ color: '#9AA0A6' }}>
+                  Typed vs Pasted interactions (7-day window)
+                </p>
+              </div>
+            </div>
+
+            <div className="h-56 w-full min-h-[224px]">
+              {mounted ? (
+                <ResponsiveContainer width="100%" height="100%" minHeight={224}>
+                  <AreaChart data={trendData} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
+                    <defs>
+                      <linearGradient id="gradTyped" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#C6A85E" stopOpacity={0.3} />
+                        <stop offset="95%" stopColor="#C6A85E" stopOpacity={0} />
+                      </linearGradient>
+                      <linearGradient id="gradPasted" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#9AA0A6" stopOpacity={0.2} />
+                        <stop offset="95%" stopColor="#9AA0A6" stopOpacity={0} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(42,47,58,0.25)" />
+                    <XAxis
+                      dataKey="name"
+                      tick={{ fill: '#9AA0A6', fontSize: 11 }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <YAxis
+                      allowDecimals={false}
+                      tick={{ fill: '#9AA0A6', fontSize: 11 }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <Tooltip content={<CustomTooltip />} />
+                    <Legend
+                      verticalAlign="top"
+                      align="right"
+                      iconType="circle"
+                      iconSize={8}
+                      wrapperStyle={{ fontSize: 11, color: '#9AA0A6', paddingBottom: 8 }}
+                    />
+                    <Area
+                      type="monotone"
+                      dataKey="Typed"
+                      stroke="#C6A85E"
+                      strokeWidth={2}
+                      fill="url(#gradTyped)"
+                    />
+                    <Area
+                      type="monotone"
+                      dataKey="Pasted"
+                      stroke="#9AA0A6"
+                      strokeWidth={1.5}
+                      strokeDasharray="4 4"
+                      fill="url(#gradPasted)"
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              ) : (
+                <div className="w-full h-full flex items-center justify-center">
+                  <div className="w-6 h-6 border-2 border-[#C6A85E]/20 border-t-[#C6A85E] rounded-full animate-spin" />
+                </div>
+              )}
             </div>
           </div>
+        </div>
+      </ScrollReveal>
 
-          <div className="h-56 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={trendData} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="gradTyped" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#C6A85E" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="#C6A85E" stopOpacity={0} />
-                  </linearGradient>
-                  <linearGradient id="gradPasted" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#9AA0A6" stopOpacity={0.2} />
-                    <stop offset="95%" stopColor="#9AA0A6" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(42,47,58,0.25)" />
-                <XAxis
-                  dataKey="name"
-                  tick={{ fill: '#9AA0A6', fontSize: 11 }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <YAxis
-                  allowDecimals={false}
-                  tick={{ fill: '#9AA0A6', fontSize: 11 }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <Tooltip content={<CustomTooltip />} />
-                <Legend
-                  verticalAlign="top"
-                  align="right"
-                  iconType="circle"
-                  iconSize={8}
-                  wrapperStyle={{ fontSize: 11, color: '#9AA0A6', paddingBottom: 8 }}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="Typed"
-                  stroke="#C6A85E"
-                  strokeWidth={2}
-                  fill="url(#gradTyped)"
-                />
-                <Area
-                  type="monotone"
-                  dataKey="Pasted"
-                  stroke="#9AA0A6"
-                  strokeWidth={1.5}
-                  strokeDasharray="4 4"
-                  fill="url(#gradPasted)"
-                />
-              </AreaChart>
-            </ResponsiveContainer>
+      <ScrollReveal delay={0.15}>
+        <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-4 mb-4">
+          <div>
+            <h1 className="text-xl font-bold tracking-tight" style={{ color: '#EDEDED' }}>
+              Enterprise Threat Logs
+            </h1>
+            <p className="text-sm mt-1.5" style={{ color: '#9AA0A6' }}>
+              Monitor and review data leakage attempts and redaction events.
+            </p>
           </div>
         </div>
-      </div>
-
-      <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-4 mb-4">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight" style={{ color: '#EDEDED' }}>
-            Enterprise Threat Logs
-          </h1>
-          <p className="text-sm mt-1.5" style={{ color: '#9AA0A6' }}>
-            Monitor and review data leakage attempts and redaction events.
-          </p>
-        </div>
-      </div>
+      </ScrollReveal>
 
       <div className="flex items-center gap-3 p-1 mb-8">
-        <select
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-          className="px-3 py-2 rounded-lg text-sm w-48 font-medium outline-none transition-all duration-200 cursor-pointer gold-focus-ring"
-          style={{
-            background: '#12141A',
-            border: '1px solid rgba(42, 47, 58, 0.3)',
-            color: '#9AA0A6',
-          }}
-        >
-          <option value="all">All Activities</option>
-          <option value="typed">Typing Events</option>
-          <option value="pasted">Paste Events</option>
-        </select>
+        <motion.div whileHover={{ scale: 1.02 }} transition={{ duration: 0.15 }}>
+          <select
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+            className="px-3 py-2 rounded-lg text-sm w-48 font-medium outline-none transition-all duration-200 cursor-pointer gold-focus-ring"
+            style={{
+              background: '#12141A',
+              border: '1px solid rgba(42, 47, 58, 0.3)',
+              color: '#9AA0A6',
+            }}
+          >
+            <option value="all">All Activities</option>
+            <option value="typed">Typing Events</option>
+            <option value="pasted">Paste Events</option>
+          </select>
+        </motion.div>
       </div>
 
       <div className="mt-4">
@@ -276,133 +344,169 @@ export default function ActivityPage() {
         </div>
 
         <div className="flex flex-col">
-          {filteredLogs.length === 0 ? (
-            <div className="px-6 py-12 text-center text-sm" style={{ color: '#9AA0A6' }}>
-              No activity logs found.
-            </div>
-          ) : (
-            filteredLogs.map((log) => {
-              const isExpanded = expandedId === log.id;
-              const risk = computeRiskLevel(log.detectionType);
-              const riskColor = RISK_COLORS[risk];
-              const name = log.employee?.name ?? 'Unknown';
+          <AnimatePresence mode="popLayout">
+            {filteredLogs.length === 0 ? (
+              <motion.div
+                className="px-6 py-12 text-center text-sm"
+                style={{ color: '#9AA0A6' }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+              >
+                No activity logs found.
+              </motion.div>
+            ) : (
+              filteredLogs.map((log, i) => {
+                const isExpanded = expandedId === log.id;
+                const risk = computeRiskLevel(log.detectionType);
+                const riskColor = RISK_COLORS[risk];
+                const name = log.employee?.name ?? 'Unknown';
 
-              return (
-                <div
-                  key={log.id}
-                  className={cn(
-                    'border-l-[3px] group transition-colors',
-                    isExpanded ? 'border-b-0' : 'border-b',
-                  )}
-                  style={{
-                    borderLeftColor: riskColor,
-                    borderBottomColor: isExpanded ? undefined : 'rgba(42, 47, 58, 0.15)',
-                    background: isExpanded ? '#12141A' : undefined,
-                  }}
-                >
-                  <div
-                    className="grid grid-cols-[3fr_1.5fr_2fr_1.5fr_1.5fr_1.5fr] gap-4 px-6 py-4 items-center text-sm cursor-pointer table-row-hover"
-                    onClick={() => setExpandedId(isExpanded ? null : log.id)}
+                return (
+                  <motion.div
+                    key={log.id}
+                    className={cn(
+                      'border-l-[3px] group transition-colors',
+                      isExpanded ? 'border-b-0' : 'border-b',
+                    )}
+                    style={{
+                      borderLeftColor: riskColor,
+                      borderBottomColor: isExpanded ? undefined : 'rgba(42, 47, 58, 0.15)',
+                      background: isExpanded ? '#12141A' : undefined,
+                    }}
+                    custom={i}
+                    variants={rowVariants}
+                    initial="hidden"
+                    animate="visible"
+                    layout
                   >
-                    <div className="flex items-center gap-3">
-                      <div
-                        className="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold"
-                        style={{ background: '#1A1D24', color: '#EDEDED' }}
-                      >
-                        {initials(name)}
+                    <motion.div
+                      className="grid grid-cols-[3fr_1.5fr_2fr_1.5fr_1.5fr_1.5fr] gap-4 px-6 py-4 items-center text-sm cursor-pointer table-row-hover"
+                      onClick={() => setExpandedId(isExpanded ? null : log.id)}
+                      whileHover={{ x: 2 }}
+                      transition={{ duration: 0.15 }}
+                    >
+                      <div className="flex items-center gap-3">
+                        <motion.div
+                          className="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold"
+                          style={{ background: '#1A1D24', color: '#EDEDED' }}
+                          whileHover={{ scale: 1.1 }}
+                        >
+                          {initials(name)}
+                        </motion.div>
+                        <span className="font-semibold" style={{ color: '#EDEDED' }}>
+                          {name}
+                        </span>
                       </div>
-                      <span className="font-semibold" style={{ color: '#EDEDED' }}>
-                        {name}
-                      </span>
-                    </div>
 
-                    <div className="capitalize" style={{ color: '#9AA0A6' }}>
-                      {log.type}
-                    </div>
+                      <div className="capitalize" style={{ color: '#9AA0A6' }}>
+                        {log.type}
+                      </div>
 
-                    <div style={{ color: '#9AA0A6' }}>{log.detectionType.join(', ')}</div>
+                      <div style={{ color: '#9AA0A6' }}>{log.detectionType.join(', ')}</div>
 
-                    <div>
-                      <RiskBadge level={risk} />
-                    </div>
+                      <div>
+                        <RiskBadge level={risk} />
+                      </div>
 
-                    <div>
-                      <StatusDot status={log.status} />
-                    </div>
+                      <div>
+                        <StatusDot status={log.status} />
+                      </div>
 
-                    <div style={{ color: '#9AA0A6' }}>{relativeTime(log.createdAt)}</div>
-                  </div>
+                      <div style={{ color: '#9AA0A6' }}>{relativeTime(log.createdAt)}</div>
+                    </motion.div>
 
-                  {isExpanded && (
-                    <div className="px-6 pb-6 pt-2">
-                      <div className="glass-surface rounded-xl p-5 flex flex-col md:flex-row gap-8">
-                        <div className="flex-1 space-y-2">
-                          <div
-                            className="text-xs font-bold uppercase tracking-wider"
-                            style={{ color: '#9AA0A6' }}
-                          >
-                            CAPTURED DATA PAYLOAD
-                          </div>
-                          <div
-                            className="font-mono text-sm p-4 rounded-lg break-all"
-                            style={{
-                              background: '#0F1115',
-                              border: '1px solid rgba(42, 47, 58, 0.2)',
-                              color: '#9AA0A6',
-                            }}
-                          >
-                            {log.payload}
-                          </div>
-                        </div>
-
-                        <div className="md:w-64 space-y-6">
-                          <div className="space-y-1">
-                            <div
-                              className="text-xs font-bold uppercase tracking-wider"
-                              style={{ color: '#9AA0A6' }}
+                    <AnimatePresence>
+                      {isExpanded && (
+                        <motion.div
+                          className="px-6 overflow-hidden"
+                          variants={expandVariants}
+                          initial="hidden"
+                          animate="visible"
+                          exit="exit"
+                        >
+                          <div className="glass-surface rounded-xl p-5 flex flex-col md:flex-row gap-8">
+                            <motion.div
+                              className="flex-1 space-y-2"
+                              initial={{ opacity: 0, y: 10 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              transition={{ delay: 0.15 }}
                             >
-                              RISK ASSESSMENT
-                            </div>
-                            <div
-                              className="text-3xl font-bold tracking-tighter"
-                              style={{ color: riskColor }}
-                            >
-                              {log.probability}/
-                              <span style={{ color: 'rgba(154, 160, 166, 0.5)' }}>100</span>
-                            </div>
-                          </div>
+                              <div
+                                className="text-xs font-bold uppercase tracking-wider"
+                                style={{ color: '#9AA0A6' }}
+                              >
+                                CAPTURED DATA PAYLOAD
+                              </div>
+                              <div
+                                className="font-mono text-sm p-4 rounded-lg break-all"
+                                style={{
+                                  background: '#0F1115',
+                                  border: '1px solid rgba(42, 47, 58, 0.2)',
+                                  color: '#9AA0A6',
+                                }}
+                              >
+                                {log.payload}
+                              </div>
+                            </motion.div>
 
-                          <div className="space-y-1">
-                            <div
-                              className="text-xs font-bold uppercase tracking-wider"
-                              style={{ color: '#9AA0A6' }}
+                            <motion.div
+                              className="md:w-64 space-y-6"
+                              initial={{ opacity: 0, y: 10 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              transition={{ delay: 0.25 }}
                             >
-                              DETECTED ENTITIES
-                            </div>
-                            <div className="flex flex-wrap gap-1.5">
-                              {log.detectionType.map((dt) => (
-                                <span
-                                  key={dt}
-                                  className="text-xs font-bold uppercase px-2 py-0.5 rounded"
-                                  style={{
-                                    background: 'rgba(198, 168, 94, 0.1)',
-                                    color: '#C6A85E',
-                                    border: '1px solid rgba(198, 168, 94, 0.2)',
-                                  }}
+                              <div className="space-y-1">
+                                <div
+                                  className="text-xs font-bold uppercase tracking-wider"
+                                  style={{ color: '#9AA0A6' }}
                                 >
-                                  {dt}
-                                </span>
-                              ))}
-                            </div>
+                                  RISK ASSESSMENT
+                                </div>
+                                <div
+                                  className="text-3xl font-bold tracking-tighter"
+                                  style={{ color: riskColor }}
+                                >
+                                  {log.probability}/
+                                  <span style={{ color: 'rgba(154, 160, 166, 0.5)' }}>100</span>
+                                </div>
+                              </div>
+
+                              <div className="space-y-1">
+                                <div
+                                  className="text-xs font-bold uppercase tracking-wider"
+                                  style={{ color: '#9AA0A6' }}
+                                >
+                                  DETECTED ENTITIES
+                                </div>
+                                <div className="flex flex-wrap gap-1.5">
+                                  {log.detectionType.map((dt, dtIdx) => (
+                                    <motion.span
+                                      key={dt}
+                                      className="text-xs font-bold uppercase px-2 py-0.5 rounded"
+                                      style={{
+                                        background: 'rgba(198, 168, 94, 0.1)',
+                                        color: '#C6A85E',
+                                        border: '1px solid rgba(198, 168, 94, 0.2)',
+                                      }}
+                                      initial={{ opacity: 0, scale: 0.8 }}
+                                      animate={{ opacity: 1, scale: 1 }}
+                                      transition={{ delay: 0.3 + dtIdx * 0.05 }}
+                                    >
+                                      {dt}
+                                    </motion.span>
+                                  ))}
+                                </div>
+                              </div>
+                            </motion.div>
                           </div>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              );
-            })
-          )}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </motion.div>
+                );
+              })
+            )}
+          </AnimatePresence>
         </div>
       </div>
     </div>

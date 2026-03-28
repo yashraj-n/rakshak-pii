@@ -6,6 +6,8 @@ import { EmployeeModal } from "@/components/dashboard/EmployeeModal";
 import { UserPlus } from "lucide-react";
 import { useCreateEmployeeMutation, useEmployeesQuery } from "@/lib/employee/hooks";
 import { Search } from "lucide-react";
+import { ScrollReveal } from "@/components/21st/scroll-reveal";
+import { TypingAnimation } from "@/components/21st/typing-animation";
 
 export default function EmployeesPage() {
   const [modalOpen, setModalOpen] = useState(false);
@@ -37,44 +39,48 @@ export default function EmployeesPage() {
   return (
     <div className="px-8 py-6 space-y-6 w-full">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold" style={{ color: "#EDEDED" }}>Employees</h1>
-          <p className="text-sm mt-1" style={{ color: "#9AA0A6" }}>
-            Manage your team and their enterprise access codes
-          </p>
-        </div>
-        <div className="flex gap-4 items-center">
-          <div className="relative group hidden sm:block">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9AA0A6]" />
-            <input
-              className="h-10 w-64 rounded-lg pl-10 pr-4 text-sm outline-none transition-all duration-200 placeholder:text-[#9AA0A6]/50 gold-focus-ring"
-              style={{
-                background: "#12141A",
-                border: "1px solid rgba(42, 47, 58, 0.3)",
-                color: "#EDEDED",
-              }}
-              placeholder="Search employees..."
-              type="text"
-            />
+      <ScrollReveal>
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-2">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight" style={{ color: "#EDEDED" }}>
+              <TypingAnimation text="Enterprise Roster" speed={40} cursor={false} />
+            </h1>
+            <p className="text-sm mt-2" style={{ color: "#9AA0A6" }}>
+              Manage your engineering team and generate secure access tokens.
+            </p>
           </div>
-          <button
-            onClick={() => {
-              setCreatedEnterpriseCode(null);
-              setSubmitError("");
-              setModalOpen(true);
-            }}
-            className="h-10 px-5 rounded-lg flex items-center gap-2 font-semibold text-sm transition-all duration-200 hover:opacity-90"
-            style={{
-              background: "#C6A85E",
-              color: "#0A0A0A",
-            }}
-          >
-            <UserPlus className="w-4 h-4" />
-            Add Employee
-          </button>
+          <div className="flex gap-4 items-center self-start md:self-auto mt-2 md:mt-0">
+            <div className="relative group hidden sm:block">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9AA0A6]" />
+              <input
+                className="h-11 w-64 rounded-xl pl-10 pr-4 text-sm outline-none transition-all duration-300 placeholder:text-[#9AA0A6]/50 gold-focus-ring"
+                style={{
+                  background: "#12141A",
+                  border: "1px solid rgba(42, 47, 58, 0.4)",
+                  color: "#EDEDED",
+                }}
+                placeholder="Search active personnel..."
+                type="text"
+              />
+            </div>
+            <button
+              onClick={() => {
+                setCreatedEnterpriseCode(null);
+                setSubmitError("");
+                setModalOpen(true);
+              }}
+              className="h-11 px-6 rounded-xl flex items-center gap-2 font-bold text-sm transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] shadow-[0_0_15px_rgba(198,168,94,0.2)] hover:shadow-[0_0_25px_rgba(198,168,94,0.4)]"
+              style={{
+                background: "#C6A85E",
+                color: "#0A0A0A",
+              }}
+            >
+              <UserPlus className="w-4 h-4" />
+              Provision Access
+            </button>
+          </div>
         </div>
-      </div>
+      </ScrollReveal>
 
       {/* Table */}
       {employeesQuery.isLoading ? (
