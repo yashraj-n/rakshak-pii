@@ -100,6 +100,7 @@ export async function GET(req: Request) {
         enterpriseCode: true,
         status: true,
         companyId: true,
+        allowedDomains: true,
         createdAt: true,
         updatedAt: true,
       },

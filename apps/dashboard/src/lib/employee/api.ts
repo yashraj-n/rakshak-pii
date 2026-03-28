@@ -4,6 +4,8 @@ import type {
   CreateEmployeeResponse,
   EmployeeCreateInput,
   EmployeesResponse,
+  UpdateDomainsInput,
+  UpdateDomainsResponse,
 } from './types';
 
 async function handleResponse<T>(response: Response): Promise<T> {
@@ -43,3 +45,16 @@ export async function createEmployee(
 
   return handleResponse<CreateEmployeeResponse>(response);
 }
+
+export async function updateEmployeeDomains(
+  input: UpdateDomainsInput,
+): Promise<UpdateDomainsResponse> {
+  const response = await fetch('/api/admin/employee/domains', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getAuthHeader() },
+    body: JSON.stringify(input),
+  });
+
+  return handleResponse<UpdateDomainsResponse>(response);
+}
+
