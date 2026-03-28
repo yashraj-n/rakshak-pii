@@ -1,10 +1,7 @@
 # HIGH
-
-  - For Enterprise send to dashboard
-- Email on detection (categorizing)
+  
 # LOW
 
-- Detect Source Code
 - EOD Summary email
 - Image
 - RAG + chatbot
