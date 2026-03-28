@@ -10,6 +10,9 @@ const patchSettingsSchema = z.object({
   redactionSensitivity: z
     .enum(['conservative', 'balanced', 'aggressive'])
     .optional(),
+  digestFrequency: z
+    .enum(['none', '1h', '6h', '1d', '1w'])
+    .optional(),
 });
 
 export async function GET(req: Request) {
@@ -21,6 +24,7 @@ export async function GET(req: Request) {
       select: {
         reportEmails: true,
         redactionSensitivity: true,
+        digestFrequency: true,
       },
     });
 
@@ -58,6 +62,9 @@ export async function PATCH(req: Request) {
     if (parsed.data.redactionSensitivity !== undefined) {
       updates.redactionSensitivity = parsed.data.redactionSensitivity;
     }
+    if (parsed.data.digestFrequency !== undefined) {
+      updates.digestFrequency = parsed.data.digestFrequency;
+    }
 
     if (Object.keys(updates).length === 0) {
       return NextResponse.json(
@@ -72,6 +79,7 @@ export async function PATCH(req: Request) {
       select: {
         reportEmails: true,
         redactionSensitivity: true,
+        digestFrequency: true,
       },
     });
 
