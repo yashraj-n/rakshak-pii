@@ -342,12 +342,11 @@ function collectCodeSpans(text: string, codeResult: CodeDetectionResult): Span[]
   if (codeResult.score < CODE_CONFIDENCE_THRESHOLD) {
     return [];
   }
-  const lang = codeResult.label.toUpperCase();
   return [
     {
       start: 0,
       end: text.length,
-      label: `CODE_${lang}`,
+      label: 'CODE',
       avgScore: codeResult.score,
     },
   ];

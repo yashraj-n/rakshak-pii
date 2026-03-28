@@ -70,10 +70,24 @@ export async function POST(request: NextRequest) {
   }
 
   const [piiPipe, codePipe] = await Promise.all([getPiiPipe(), getCodePipe()]);
-  const [piiResult, codeResult] = await Promise.all([piiPipe(text), codePipe(text)]);
 
-  const topCodeLabel = Array.isArray(codeResult) ? codeResult[0] : codeResult;
-  const { redacted, entities } = classifyAndLocate(text, piiResult, topCodeLabel);
+  let codeDetection: { label: string; score: number } | undefined;
+  const [piiResult, codeResult] = await Promise.all([
+    piiPipe(text),
+    codePipe(text).catch((err: unknown) => {
+      console.error('CodeBERTa pipeline failed:', err);
+      return undefined;
+    }),
+  ]);
+
+  if (codeResult) {
+    const top = Array.isArray(codeResult) ? codeResult[0] : codeResult;
+    if (top && typeof top.label === 'string' && typeof top.score === 'number') {
+      codeDetection = { label: top.label, score: top.score };
+    }
+  }
+
+  const { redacted, entities } = classifyAndLocate(text, piiResult, codeDetection);
   const response: InferenceResponse = { redacted, entities };
 
   return NextResponse.json(response);
