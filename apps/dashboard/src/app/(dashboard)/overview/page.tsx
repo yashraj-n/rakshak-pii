@@ -71,14 +71,14 @@ interface KpiCardProps {
 function KpiCard({ title, value, icon: Icon, trend, accentColor, index, highlight }: KpiCardProps) {
   return (
     <ScrollReveal delay={index * 0.1} className="h-full">
-      <motion.div 
+      <motion.div
         className="surface-card p-5 gold-glow gold-border-glow group relative overflow-hidden h-full flex flex-col justify-between"
         whileHover={{ y: -2, transition: { duration: 0.2 } }}
       >
         {highlight && (
           <BorderBeam colorFrom="#E05252" colorTo="#E0B84C" size={150} duration={8} borderWidth={1} />
         )}
-        
+
         <div className="flex items-start justify-between relative z-10 flex-1">
           <div className="space-y-2 flex flex-col h-full w-full">
             <div>
@@ -102,7 +102,7 @@ function KpiCard({ title, value, icon: Icon, trend, accentColor, index, highligh
             <Icon className="w-5 h-5" style={{ color: accentColor || '#C6A85E' }} />
           </motion.div>
         </div>
-        
+
         <div className="relative z-10 mt-auto pt-4 min-h-[32px] flex items-end">
           {trend ? (
             <motion.div
@@ -203,7 +203,7 @@ export default function OverviewPage() {
 
   return (
     <section className="px-8 py-6 w-full max-w-7xl mx-auto space-y-8">
-      <motion.div 
+      <motion.div
         className="flex flex-col md:flex-row md:justify-between md:items-start gap-4 mb-2"
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -211,9 +211,9 @@ export default function OverviewPage() {
       >
         <div>
           <h1 className="text-2xl font-bold" style={{ color: '#EDEDED' }}>
-            <TypingAnimation 
-              text={`${getGreeting()}, ${firstName}`} 
-              speed={35} 
+            <TypingAnimation
+              text={`${getGreeting()}, ${firstName}`}
+              speed={35}
               delay={200}
               cursor={false}
             />
@@ -222,25 +222,11 @@ export default function OverviewPage() {
             Here is your security operations overview.
           </p>
         </div>
-        <motion.div 
-          className="flex items-center gap-2 text-xs font-medium px-3 py-1.5 rounded-full"
-          style={{ 
-            background: 'rgba(63, 175, 122, 0.08)', 
-            border: '1px solid rgba(63, 175, 122, 0.2)',
-            color: '#3FAF7A' 
-          }}
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.5 }}
-        >
-          <PulseDot color="#3FAF7A" size={6} />
-          System Active
-        </motion.div>
       </motion.div>
 
       {isLoading ? (
-        <motion.div 
-          className="text-sm" 
+        <motion.div
+          className="text-sm"
           style={{ color: '#9AA0A6' }}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -298,7 +284,7 @@ export default function OverviewPage() {
                   >
                     Recent Threat Activity
                   </h4>
-                  <motion.span 
+                  <motion.span
                     className="text-[10px] font-bold uppercase tracking-widest"
                     style={{ color: '#9AA0A6' }}
                     animate={{ opacity: [0.5, 1, 0.5] }}
@@ -340,8 +326,8 @@ export default function OverviewPage() {
                           const statusColor = log.status === 'blocked' ? '#E05252' : '#3FAF7A';
 
                           return (
-                            <motion.tr 
-                              key={log.id} 
+                            <motion.tr
+                              key={log.id}
                               className="table-row-hover transition-colors group"
                               custom={i}
                               variants={rowVariants}
@@ -473,8 +459,8 @@ export default function OverviewPage() {
                         { label: 'Low Risk', level: 'LOW' as RiskLevel, data: riskDist.low },
                       ] as const
                     ).map((item, i) => (
-                      <motion.div 
-                        key={item.level} 
+                      <motion.div
+                        key={item.level}
                         className="flex items-center justify-between"
                         initial={{ opacity: 0, x: -10 }}
                         animate={{ opacity: 1, x: 0 }}
