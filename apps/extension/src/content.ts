@@ -1,6 +1,6 @@
 import type { InferenceResponseEntity } from "@yashrajn-cipathon/common";
 import { debounce, isEditable, getEditedText, setEditedText, insertTextAtCursor } from "./field-utils";
-import { getInferenceResult } from "./inference-client";
+import { getInferenceResult, redactImage } from "./inference-client";
 import { showRedactionPrompt } from "./redaction-overlay";
 
 interface EnterpriseState {
@@ -197,3 +197,71 @@ document.addEventListener(
   },
   true,
 );
+
+const handledEvents = new WeakSet();
+
+document.addEventListener("drop", async (event) => {
+  if (handledEvents.has(event)) return;
+
+  event.preventDefault();
+  event.stopPropagation();
+
+  const original = event.dataTransfer?.files?.[0] ?? null;
+  if (!original || !original.type.startsWith('image/')) return;
+
+  try {
+    const base64Data = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = reject;
+      reader.readAsDataURL(original);
+    });
+
+    const result = await redactImage(base64Data);
+
+    let finalFile = original;
+
+    if (result && result.entities.length > 0) {
+      incrementTelemetry("totalRedactions");
+
+      const choice = await showRedactionPrompt(result.entities);
+      sendActivityLog(result.entities, "[IMAGE REDACTED]", 'paste', choice);
+
+      if (choice === "redact") {
+        incrementTelemetry("typingBlocked");
+        const fetchResponse = await fetch(result.imageBase64);
+        const blob = await fetchResponse.blob();
+        finalFile = new File([blob], original.name, { type: 'image/png' });
+      } else {
+        incrementTelemetry("pasteBlocked");
+      }
+    }
+
+    const newDt = new DataTransfer();
+    newDt.items.add(finalFile); 
+
+    const newEvent = new DragEvent('drop', {
+      bubbles: true,
+      cancelable: true,
+      dataTransfer: newDt,
+    });
+
+    handledEvents.add(newEvent); 
+    event.target?.dispatchEvent(newEvent);
+  } catch (error) {
+    console.error("Image redaction failed:", error);
+    
+    // Fallback to original
+    const newDt = new DataTransfer();
+    newDt.items.add(original); 
+
+    const newEvent = new DragEvent('drop', {
+      bubbles: true,
+      cancelable: true,
+      dataTransfer: newDt,
+    });
+
+    handledEvents.add(newEvent); 
+    event.target?.dispatchEvent(newEvent);
+  }
+}, true);

@@ -339,9 +339,18 @@ function applySpans(text: string, spans: Span[]): string {
 }
 
 function collectCodeSpans(text: string, codeResult: CodeDetectionResult): Span[] {
-  if (codeResult.score < CODE_CONFIDENCE_THRESHOLD) {
+  // A simple heuristic rule to avoid completely plain english text being flagged as code
+  // Code almost certainly has some programming symbols or keywords.
+  if (!/[=;{}[\]()></+\-*/]|\b(function|def|const|let|var|class|import|return|if|else|for|while)\b/.test(text)) {
     return [];
   }
+
+  // CodeBERTa forces a prediction onto one of the 6 languages.
+  // Increase the confidence threshold significantly to prevent false positives on natural language.
+  if (codeResult.score < 0.90) {
+    return [];
+  }
+
   return [
     {
       start: 0,
