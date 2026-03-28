@@ -9,6 +9,8 @@ interface StorageData {
   subMode?: "standard" | "advanced" | "key" | "request";
   enterpriseKey?: string;
   enabled?: boolean;
+  localAllowedDomains?: string[];
+  lastPolicySyncedAt?: string;
   
   // Telemetry
   redactionsToday?: number;
@@ -49,7 +51,7 @@ function showView(viewId: string): void {
 function readStorage(): Promise<StorageData> {
   return new Promise((resolve) => {
     chrome.storage.local.get(
-      ["mode", "subMode", "enterpriseKey", "enabled", "redactionsToday", "totalRedactions", "pasteBlocked", "typingBlocked"],
+      ["mode", "subMode", "enterpriseKey", "enabled", "redactionsToday", "totalRedactions", "pasteBlocked", "typingBlocked", "localAllowedDomains", "lastPolicySyncedAt"],
       (data) => resolve(data as StorageData)
     );
   });
@@ -96,7 +98,7 @@ function updateTelemetry(id: string, newVal: number, animate: boolean = true) {
 
 // ── Dashboard Rendering ──────────────────────────────────
 
-function renderDashboard(data: StorageData): void {
+async function renderDashboard(data: StorageData): Promise<void> {
   const isEnterprise = data.mode === "enterprise";
 
   // Telemetry updates
@@ -108,6 +110,54 @@ function renderDashboard(data: StorageData): void {
   // Protection toggle state
   const enabled = data.enabled !== false; 
   updateToggleUI(enabled);
+
+  // Site control restriction (Enterprise mode)
+  const siteControlBtn = $("btn-site-control");
+  const lastSynced = $("last-synced-text");
+
+  if (isEnterprise) {
+    if (siteControlBtn) siteControlBtn.classList.add("hidden");
+    if (lastSynced && data.lastPolicySyncedAt) {
+      lastSynced.classList.remove("hidden");
+      const date = new Date(data.lastPolicySyncedAt);
+      lastSynced.textContent = `Last synced: ${date.toLocaleDateString()} ${date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+    }
+  } else {
+    if (siteControlBtn) siteControlBtn.classList.remove("hidden");
+    if (lastSynced) lastSynced.classList.add("hidden");
+  }
+
+  // Bypass analysis
+  chrome.runtime.sendMessage({ type: "CHECK_SITE_STATUS" }, (response) => {
+    const indicator = $("site-bypass-indicator");
+    if (response?.isBypassed) {
+      indicator?.classList.remove("hidden");
+    } else {
+      indicator?.classList.add("hidden");
+    }
+
+    // Also update sub-panel toggle state if open
+    const toggle = $("site-control-toggle");
+    if (toggle) {
+        const thumb = toggle.querySelector(".site-toggle-thumb") as HTMLSpanElement;
+        const textEl = $("current-domain-text");
+        if (response?.isBypassed) {
+            toggle.classList.add("bg-dark-surface");
+            toggle.classList.remove("bg-risk-low");
+            toggle.classList.remove("active");
+            toggle.classList.add("inactive");
+            if (thumb) thumb.style.transform = "translateX(-20px)";
+            if (textEl) textEl.textContent = "Disabled for this site";
+        } else {
+            toggle.classList.remove("bg-dark-surface");
+            toggle.classList.add("bg-risk-low");
+            toggle.classList.add("active");
+            toggle.classList.remove("inactive");
+            if (thumb) thumb.style.transform = "translateX(0px)";
+            if (textEl) textEl.textContent = "Global Coverage Active";
+        }
+    }
+  });
 
   // Enterprise dashboard link
   const dashboardLink = $("enterprise-dashboard-link");
@@ -124,7 +174,38 @@ function renderDashboard(data: StorageData): void {
     }
   }
 
+  // Populate Allowed domains if in local mode
+  if (!isEnterprise) {
+    renderAllowedDomains(data.localAllowedDomains ?? []);
+  }
+
   showView("view-dashboard");
+}
+
+function renderAllowedDomains(domains: string[]): void {
+  const list = $("exempt-domains-list");
+  if (!list) return;
+  list.innerHTML = "";
+
+  domains.forEach(domain => {
+    const chip = document.createElement("span");
+    chip.className = "inline-flex items-center gap-1.5 px-2 py-1 rounded border border-[#3FBF7F]/30 bg-[#3FBF7F]/10 text-[10px] text-[#3FBF7F] font-mono group transition-colors hover:border-[#3FBF7F]";
+    chip.innerHTML = `
+      ${domain}
+      <button class="hover:text-risk-high transition-colors focus:outline-none group-hover:block"><svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg></button>
+    `;
+
+    chip.querySelector("button")?.addEventListener("click", async () => {
+      const current = await readStorage();
+      const newList = (current.localAllowedDomains ?? []).filter(d => d !== domain);
+      await writeStorage({ localAllowedDomains: newList });
+      renderAllowedDomains(newList);
+      // Refresh bypass indicator
+      renderDashboard(await readStorage());
+    });
+
+    list.appendChild(chip);
+  });
 }
 
 function updateToggleUI(enabled: boolean): void {
@@ -189,7 +270,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     } else if (data.mode === "enterprise" && !data.enterpriseKey && data.subMode !== "request") {
       showView("view-enterprise-key");
     } else {
-      renderDashboard(data);
+      await renderDashboard(data);
     }
   } catch (err) {
     console.error('[RakshaNetra] Startup Error:', err);
@@ -203,7 +284,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     try {
       console.log('[RakshaNetra] Activating Local Mode');
       await writeStorage({ mode: "local", subMode: "standard", enabled: true });
-      renderDashboard(await readStorage());
+      await renderDashboard(await readStorage());
     } catch (err) {
       console.error('[RakshaNetra] Local Mode Error:', err);
     }
@@ -240,7 +321,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     error.classList.add("hidden");
     await writeStorage({ mode: "enterprise", subMode: "key", enterpriseKey: key, enabled: true });
-    renderDashboard(await readStorage());
+    await renderDashboard(await readStorage());
   });
 
   $("input-enterprise-key")?.addEventListener("input", () => {
@@ -262,46 +343,44 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("site-control-panel")?.classList.add("translate-y-[110%]");
   });
 
-  $("site-control-toggle")?.addEventListener("click", function() {
-    this.classList.toggle("active");
-    this.classList.toggle("inactive");
-    
-    const thumb = this.querySelector(".site-toggle-thumb") as HTMLSpanElement;
-    const textEl = $("current-domain-text");
-    
-    if (this.classList.contains("active")) {
-      this.classList.remove("bg-dark-surface");
-      this.classList.add("bg-risk-low");
-      if (thumb) thumb.style.transform = "translateX(0px)";
-      if (textEl) textEl.textContent = "Global Coverage Active";
-    } else {
-      this.classList.add("bg-dark-surface");
-      this.classList.remove("bg-risk-low");
-      if (thumb) thumb.style.transform = "translateX(-20px)";
-      if (textEl) textEl.textContent = "Disabled for this site";
-    }
+  $("site-control-toggle")?.addEventListener("click", async function() {
+    chrome.runtime.sendMessage({ type: "CHECK_SITE_STATUS" }, async (response) => {
+        const domain = response?.hostname;
+        if (!domain) return;
+
+        const current = await readStorage();
+        let list = current.localAllowedDomains ?? [];
+        
+        if (this.classList.contains("active")) {
+            // Disable coverage for this site -> ADD to list
+            if (list.indexOf(domain) === -1) {
+                list = [...list, domain];
+            }
+        } else {
+            // Enable coverage for this site -> REMOVE from list
+            list = list.filter(d => d !== domain);
+        }
+
+        await writeStorage({ localAllowedDomains: list });
+        await renderDashboard(await readStorage());
+    });
   });
 
-  $("btn-add-exempt-domain")?.addEventListener("click", () => {
+  $("btn-add-exempt-domain")?.addEventListener("click", async () => {
     const input = $("new-exempt-domain") as HTMLInputElement;
-    const list = $("exempt-domains-list");
-    if (!input || !list || !input.value.trim()) return;
+    if (!input || !input.value.trim()) return;
 
     const domain = input.value.trim();
     input.value = "";
 
-    const chip = document.createElement("span");
-    chip.className = "inline-flex items-center gap-1.5 px-2 py-1 rounded border border-[#3FBF7F]/30 bg-[#3FBF7F]/10 text-[10px] text-[#3FBF7F] font-mono group transition-colors hover:border-[#3FBF7F]";
-    chip.innerHTML = `
-      ${domain}
-      <button class="hover:text-risk-high transition-colors focus:outline-none group-hover:block"><svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg></button>
-    `;
-
-    chip.querySelector("button")?.addEventListener("click", () => {
-      chip.remove();
-    });
-
-    list.appendChild(chip);
+    const current = await readStorage();
+    const list = current.localAllowedDomains ?? [];
+    if (list.indexOf(domain) === -1) {
+        const newList = [...list, domain];
+        await writeStorage({ localAllowedDomains: newList });
+        renderAllowedDomains(newList);
+        await renderDashboard(await readStorage());
+    }
   });
 
   $("exempt-domains-list")?.querySelectorAll("button").forEach(btn => {
