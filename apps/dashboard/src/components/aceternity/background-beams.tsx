@@ -5,12 +5,17 @@ import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 export function BackgroundBeams({ className }: { className?: string }) {
-  const beams = Array.from({ length: 6 }, (_, i) => ({
+  const [mounted, setMounted] = React.useState(false);
+  useEffect(() => setMounted(true), []);
+
+  const beams = React.useMemo(() => Array.from({ length: 6 }, (_, i) => ({
     id: i,
     delay: i * 0.8,
     duration: 4 + Math.random() * 4,
     x: 10 + (i * 15) + Math.random() * 10,
-  }));
+  })), []);
+
+  if (!mounted) return null;
 
   return (
     <div
