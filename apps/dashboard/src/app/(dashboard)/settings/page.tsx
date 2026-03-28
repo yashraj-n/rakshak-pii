@@ -9,7 +9,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Badge } from "@/components/ui/badge";
 import { X, Plus, Bell, Sliders, Loader2, Check } from "lucide-react";
 import { useSettingsQuery, useUpdateSettingsMutation } from "@/lib/settings/hooks";
-import type { RedactionSensitivity } from "@/lib/settings/types";
+import type { RedactionSensitivity, DigestFrequency } from "@/lib/settings/types";
 
 /* ── Map DB values ↔ radio values ── */
 const DB_TO_RADIO: Record<RedactionSensitivity, string> = {
@@ -28,6 +28,10 @@ import { TypingAnimation } from "@/components/21st/typing-animation";
 import { motion } from "framer-motion";
 
 export default function SettingsPage() {
+  /* ── Hydration guard ── */
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
   /* ── Server state ── */
   const settingsQuery = useSettingsQuery();
   const mutation = useUpdateSettingsMutation();
@@ -36,6 +40,7 @@ export default function SettingsPage() {
   const [alertEmails, setAlertEmails] = useState<string[]>([]);
   const [newEmail, setNewEmail] = useState("");
   const [sensitivity, setSensitivity] = useState("medium");
+  const [digestFrequency, setDigestFrequency] = useState<DigestFrequency>("none");
   const [alertsSaved, setAlertsSaved] = useState(false);
   const [generalSaved, setGeneralSaved] = useState(false);
 
@@ -44,6 +49,7 @@ export default function SettingsPage() {
     if (settingsQuery.data) {
       setAlertEmails(settingsQuery.data.reportEmails);
       setSensitivity(DB_TO_RADIO[settingsQuery.data.redactionSensitivity] ?? "medium");
+      setDigestFrequency(settingsQuery.data.digestFrequency ?? "none");
     }
   }, [settingsQuery.data]);
 
@@ -63,7 +69,7 @@ export default function SettingsPage() {
   const saveAlerts = () => {
     setAlertsSaved(false);
     mutation.mutate(
-      { reportEmails: alertEmails },
+      { reportEmails: alertEmails, digestFrequency },
       {
         onSuccess: () => {
           setAlertsSaved(true);
@@ -102,7 +108,7 @@ export default function SettingsPage() {
         </div>
       </ScrollReveal>
 
-      {settingsQuery.isLoading ? (
+      {!mounted || settingsQuery.isLoading ? (
         <div className="flex items-center gap-2 text-sm" style={{ color: "#9AA0A6" }}>
           <Loader2 className="w-5 h-5 animate-spin" />
           Loading settings parameters…
@@ -112,7 +118,6 @@ export default function SettingsPage() {
           {settingsQuery.error.message}
         </div>
       ) : (
-        <ScrollReveal delay={0.2}>
           <Tabs defaultValue="alerts" className="w-full">
             <TabsList
               className="border p-1 gap-2 mb-8 bg-[#12141A] rounded-xl h-auto"
@@ -214,27 +219,87 @@ export default function SettingsPage() {
                   </div>
                 </div>
 
-                {mutation.isError && (
-                  <div className="p-3 rounded-lg text-sm bg-[#E05252]/10 border border-[#E05252]/20 text-[#E05252]">
-                    {mutation.error.message}
+              </div>
+
+              {/* ── Scheduled Alert Digest ── */}
+              <div
+                className="rounded-[22px] p-8 space-y-6 bg-[#0F1115] mt-6"
+                style={{ border: "1px solid rgba(42, 47, 58, 0.1)" }}
+              >
+                <div>
+                  <h3 className="text-xl font-bold mb-2 tracking-tight flex items-center gap-2" style={{ color: "#EDEDED" }}>
+                    Scheduled Alert Digest
+                  </h3>
+                  <p className="text-sm" style={{ color: "#9AA0A6" }}>
+                    Receive a periodic recap email summarizing all PII incidents — top offenders, severity breakdown, and detection stats for the chosen time window.
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-6">
+                  <Label className="text-sm font-medium whitespace-nowrap" style={{ color: "#EDEDED" }}>
+                    Send digest every
+                  </Label>
+                  <select
+                    value={digestFrequency}
+                    onChange={(e) => setDigestFrequency(e.target.value as DigestFrequency)}
+                    className="h-12 px-4 rounded-xl text-sm font-medium outline-none transition-all duration-200 cursor-pointer gold-focus-ring min-w-[200px]"
+                    style={{
+                      background: "#0A0A0A",
+                      border: "1px solid rgba(42, 47, 58, 0.5)",
+                      color: "#EDEDED",
+                    }}
+                  >
+                    <option value="none">Off — No digest</option>
+                    <option value="1h">Every 1 Hour</option>
+                    <option value="6h">Every 6 Hours</option>
+                    <option value="1d">Every Day</option>
+                    <option value="1w">Every Week</option>
+                  </select>
+                </div>
+
+                {digestFrequency !== "none" && (
+                  <div
+                    className="flex items-start gap-3 p-4 rounded-xl text-sm"
+                    style={{
+                      background: "rgba(198, 168, 94, 0.05)",
+                      border: "1px solid rgba(198, 168, 94, 0.15)",
+                      color: "#9AA0A6",
+                    }}
+                  >
+                    <Bell className="w-4 h-4 mt-0.5 flex-shrink-0" style={{ color: "#C6A85E" }} />
+                    <span>
+                      A recap of <strong style={{ color: "#EDEDED" }}>all incidents</strong> from the past{" "}
+                      {digestFrequency === "1h" && "hour"}
+                      {digestFrequency === "6h" && "6 hours"}
+                      {digestFrequency === "1d" && "24 hours"}
+                      {digestFrequency === "1w" && "7 days"}
+                      {" "}will be sent to all broadcast targets above.
+                    </span>
                   </div>
                 )}
+              </div>
 
-                <div className="pt-4 border-t border-[#2A2F3A]/30 flex items-center justify-end">
-                  <Button
-                    onClick={saveAlerts}
-                    disabled={mutation.isPending}
-                    className="font-bold gap-2 h-12 px-8 min-w-[200px]"
-                    style={{ background: "#C6A85E", color: "#0A0A0A" }}
-                  >
-                    {mutation.isPending ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                    ) : alertsSaved ? (
-                      <Check className="w-4 h-4" />
-                    ) : null}
-                    {alertsSaved ? "Synchronized" : "Add-email"}
-                  </Button>
+              {/* Save button for entire Alerts tab */}
+              {mutation.isError && (
+                <div className="p-3 rounded-lg text-sm bg-[#E05252]/10 border border-[#E05252]/20 text-[#E05252]">
+                  {mutation.error.message}
                 </div>
+              )}
+
+              <div className="pt-4 flex items-center justify-end">
+                <Button
+                  onClick={saveAlerts}
+                  disabled={mutation.isPending}
+                  className="font-bold gap-2 h-12 px-8 min-w-[200px]"
+                  style={{ background: "#C6A85E", color: "#0A0A0A" }}
+                >
+                  {mutation.isPending ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : alertsSaved ? (
+                    <Check className="w-4 h-4" />
+                  ) : null}
+                  {alertsSaved ? "Saved" : "Save Changes"}
+                </Button>
               </div>
             </TabsContent>
 
@@ -346,8 +411,8 @@ export default function SettingsPage() {
               </div>
             </TabsContent>
           </Tabs>
-        </ScrollReveal>
       )}
     </div>
   );
 }
+
