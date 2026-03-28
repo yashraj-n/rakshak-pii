@@ -1,4 +1,4 @@
-import type { InferenceResponseEntity } from "@yashrajn-cipathon/common";
+import type { InferenceResponseEntity, SeverityLevel } from "@yashrajn-cipathon/common";
 
 export type EntityToken = {
   entity: string;
@@ -7,7 +7,61 @@ export type EntityToken = {
   word: string;
 };
 
+export type CodeDetectionResult = {
+  label: string;
+  score: number;
+};
+
 const MAX_INDEX_GAP = 6;
+const CODE_CONFIDENCE_THRESHOLD = 0.5;
+
+const ENTITY_SEVERITY: Record<string, SeverityLevel> = {
+  PANCARD: 'HIGH',
+  API_KEY_ANTHROPIC: 'HIGH',
+  API_KEY_GROQ: 'HIGH',
+  API_KEY_OPENAI: 'HIGH',
+  API_KEY_STRIPE: 'HIGH',
+  API_KEY_GOOGLE: 'HIGH',
+  API_KEY_AWS_ACCESS: 'HIGH',
+  API_KEY_GITHUB: 'HIGH',
+  API_KEY_GITLAB: 'HIGH',
+  API_KEY_SLACK: 'HIGH',
+  API_KEY_NPM: 'HIGH',
+  JWT_TOKEN: 'HIGH',
+
+  PERSON: 'MEDIUM',
+  PER: 'MEDIUM',
+  EMAIL: 'MEDIUM',
+  PHONE_NUMBER: 'MEDIUM',
+  ADDRESS: 'MEDIUM',
+  DATE_OF_BIRTH: 'MEDIUM',
+  IPV4_EXTERNAL: 'MEDIUM',
+  IPV6_EXTERNAL: 'MEDIUM',
+  API_KEY_GENERIC: 'MEDIUM',
+  CODE: 'MEDIUM',
+
+  IPV4_INTERNAL: 'LOW',
+  IPV6_INTERNAL: 'LOW',
+  USERNAME: 'LOW',
+  ORGANIZATION: 'LOW',
+  ORG: 'LOW',
+  URL: 'LOW',
+};
+
+const DEFAULT_SEVERITY: SeverityLevel = 'MEDIUM';
+
+function getSeverity(label: string): SeverityLevel {
+  if (ENTITY_SEVERITY[label]) {
+    return ENTITY_SEVERITY[label];
+  }
+  if (label.startsWith('CODE_')) {
+    return ENTITY_SEVERITY['CODE'];
+  }
+  if (label.startsWith('API_KEY_')) {
+    return 'HIGH';
+  }
+  return DEFAULT_SEVERITY;
+}
 
 type RegexRule = {
   pattern: RegExp;
@@ -284,6 +338,21 @@ function applySpans(text: string, spans: Span[]): string {
   return out;
 }
 
+function collectCodeSpans(text: string, codeResult: CodeDetectionResult): Span[] {
+  if (codeResult.score < CODE_CONFIDENCE_THRESHOLD) {
+    return [];
+  }
+  const lang = codeResult.label.toUpperCase();
+  return [
+    {
+      start: 0,
+      end: text.length,
+      label: `CODE_${lang}`,
+      avgScore: codeResult.score,
+    },
+  ];
+}
+
 function spansToEntities(text: string, spans: Span[]): InferenceResponseEntity[] {
   return spans.map((s) => ({
     word: text.slice(s.start, s.end),
@@ -291,23 +360,31 @@ function spansToEntities(text: string, spans: Span[]): InferenceResponseEntity[]
     score: s.avgScore,
     start: s.start,
     end: s.end,
+    severity: getSeverity(s.label),
   }));
 }
 
 export function classifyAndLocate(
   text: string,
   tokens: EntityToken[],
+  codeResult?: CodeDetectionResult,
 ): { redacted: string; entities: InferenceResponseEntity[] } {
   const groups = groupEntityTokens(tokens);
   const entitySpans = collectSpans(text, groups);
   const regexSpans = collectRegexRuleSpans(text, REGEX_RULES);
-  const spans = mergeNonOverlappingSpans(regexSpans, entitySpans);
+  const codeSpans = codeResult ? collectCodeSpans(text, codeResult) : [];
+  const piiSpans = mergeNonOverlappingSpans(regexSpans, entitySpans);
+  const spans = mergeNonOverlappingSpans(piiSpans, codeSpans);
   return {
     redacted: applySpans(text, spans),
     entities: spansToEntities(text, spans),
   };
 }
 
-export function redactFromClassification(text: string, tokens: EntityToken[]): string {
-  return classifyAndLocate(text, tokens).redacted;
+export function redactFromClassification(
+  text: string,
+  tokens: EntityToken[],
+  codeResult?: CodeDetectionResult,
+): string {
+  return classifyAndLocate(text, tokens, codeResult).redacted;
 }

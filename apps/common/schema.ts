@@ -8,12 +8,15 @@ export const inferenceSchema = z.object({
 
 export type InferenceSchema = z.infer<typeof inferenceSchema>;
 
+export type SeverityLevel = 'LOW' | 'MEDIUM' | 'HIGH';
+
 export type InferenceResponseEntity = {
   word: string;
   entity: string;
   score: number;
   start: number;
   end: number;
+  severity: SeverityLevel;
 };
 
 export type InferenceResponse = {

@@ -41,3 +41,4 @@ yarn-error.log*
 next-env.d.ts
 
 models/piiranha-v1-detect-personal-information
+models/CodeBERTa-language-id
