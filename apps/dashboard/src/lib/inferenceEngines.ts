@@ -71,6 +71,18 @@ export async function runTextInference(text: string): Promise<InferenceResponse>
     }
   }
 
-  const { redacted, entities } = classifyAndLocate(text, piiResult, codeDetection);
+  const entityTokens = piiResult
+    .filter(
+      (item): item is typeof item & { entity: string; index: number } =>
+        typeof item.entity === "string" && typeof item.index === "number",
+    )
+    .map((item) => ({
+      entity: item.entity,
+      score: item.score,
+      index: item.index,
+      word: item.word,
+    }));
+
+  const { redacted, entities } = classifyAndLocate(text, entityTokens, codeDetection);
   return { redacted, entities };
 }
