@@ -50,7 +50,7 @@ In enterprise mode, an admin can manage employees through the dashboard, set per
 
 - **BIO-tag grouping for multi-token entities.** NER models emit per-token B/I/O tags. The classification layer strips the `B-`/`I-` prefixes, groups consecutive tokens of the same entity type (allowing up to a 6-token index gap for subword tokenization), and then locates the group within the original text using a sequential string search with a regex fallback that tolerates whitespace and separator differences.
 
-- **PDF redaction pipeline.** PDFs are parsed with [pdf2json](https://github.com/nicfontaine/pdf2json) to extract text block coordinates and font sizes. Each text block is run through the inference engine independently. [pdf-lib](https://pdf-lib.js.org/) then draws black rectangles over PII spans at the correct position (using coordinate scaling between pdf2json units and PDF points) with white replacement labels drawn on top in Helvetica, auto-scaled to fit the original bounding box.
+- **PDF redaction pipeline.** PDFs are parsed and rasterized with [pdfjs-dist](https://mozilla.github.io/pdf.js/) and [@napi-rs/canvas](https://github.com/Brooooooklyn/canvas). Text spans are grouped into visual reading lines for contextual PII inference, then opaque black redaction rectangles with white auto-scaled `[ENTITY]` labels are painted onto the high-DPI rendered page canvas and re-assembled into a fresh image-only PDF via [pdf-lib](https://pdf-lib.js.org/) so zero extractable text or metadata remains.
 
 - **Image redaction via separable box blur.** A three-pass separable [box blur](https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/getImageData) is applied to PII bounding box regions using raw pixel manipulation on an [`ImageData`](https://developer.mozilla.org/en-US/docs/Web/API/ImageData) buffer. Each pass runs a horizontal then vertical averaging kernel across the RGBA channels. Three passes approximate a Gaussian blur.
 
@@ -75,8 +75,9 @@ In enterprise mode, an admin can manage employees through the dashboard, set per
 | [@huggingface/transformers](https://huggingface.co/docs/transformers.js) | Loads and runs ONNX NER and text classification models locally in Node.js |
 | [onnxruntime-node](https://onnxruntime.ai/) | ONNX execution backend for the Hugging Face pipeline |
 | [Tesseract.js](https://tesseract.projectnaptha.com/) | OCR engine for extracting text from images (with `eng.traineddata` bundled) |
-| [pdf2json](https://github.com/nicfontaine/pdf2json) | Extracts text content and positional coordinates from PDF buffers |
-| [pdf-lib](https://pdf-lib.js.org/) | Modifies PDFs in-place by drawing redaction rectangles and replacement text |
+| [pdfjs-dist](https://mozilla.github.io/pdf.js/) | Parses text coordinates and rasterizes PDF pages for true text-free redaction |
+| [@napi-rs/canvas](https://github.com/Brooooooklyn/canvas) | Renders rasterized PDF pages and paints opaque redaction boxes server-side |
+| [pdf-lib](https://pdf-lib.js.org/) | Rebuilds a clean image-only redacted PDF document |
 | [canvas](https://github.com/Automattic/node-canvas) | Node.js Canvas implementation for server-side image pixel manipulation |
 | [Prisma](https://www.prisma.io/) | ORM for MongoDB, managing User, Employee, and ActivityLog models |
 | [TanStack React Query](https://tanstack.com/query) | Server state management in the dashboard |
