@@ -146,14 +146,14 @@ async function renderDashboard(data: StorageData): Promise<void> {
             toggle.classList.remove("bg-risk-low");
             toggle.classList.remove("active");
             toggle.classList.add("inactive");
-            if (thumb) thumb.style.transform = "translateX(-20px)";
+            if (thumb) thumb.style.transform = "translateX(0px)";
             if (textEl) textEl.textContent = "Disabled for this site";
         } else {
             toggle.classList.remove("bg-dark-surface");
             toggle.classList.add("bg-risk-low");
             toggle.classList.add("active");
             toggle.classList.remove("inactive");
-            if (thumb) thumb.style.transform = "translateX(0px)";
+            if (thumb) thumb.style.transform = "translateX(20px)";
             if (textEl) textEl.textContent = "Global Coverage Active";
         }
     }
@@ -277,8 +277,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   // ── Step 1: Landing Flow ──
-
-  let tempMode: "local" | "enterprise" = "local";
 
   $("btn-mode-local")?.addEventListener("click", async () => {
     try {

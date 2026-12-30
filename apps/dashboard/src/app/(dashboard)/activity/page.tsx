@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   AreaChart,
@@ -13,8 +14,10 @@ import {
   Legend,
 } from 'recharts';
 import { useActivityLogsQuery } from '@/lib/activity/hooks';
+import { useEmployeesQuery } from '@/lib/employee/hooks';
 import type { ActivityLog } from '@/lib/activity/types';
-import { cn, computeRiskLevel, RISK_COLORS, type RiskLevel } from '@/lib/utils';
+import { cn, computeRiskLevel, RISK_COLORS } from '@/lib/utils';
+import { useIsMounted } from '@/lib/use-is-mounted';
 import { ScrollReveal } from '@/components/21st/scroll-reveal';
 import { PulseDot } from '@/components/21st/pulse-dot';
 import { TypingAnimation } from '@/components/21st/typing-animation';
@@ -162,22 +165,40 @@ const expandVariants = {
   },
 };
 
-export default function ActivityPage() {
+function ActivityContent() {
+  const mounted = useIsMounted();
+  const searchParams = useSearchParams();
+  const employeeIdParam = searchParams.get('employee');
+
   const logsQuery = useActivityLogsQuery({ limit: 100 });
-  const logs = logsQuery.data ?? [];
+  const employeesQuery = useEmployeesQuery();
+  const logs = useMemo(() => logsQuery.data ?? [], [logsQuery.data]);
 
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  const [mounted, setMounted] = useState(false);
 
   const [activityFilter, setActivityFilter] = useState('All');
   const [employeeSearch, setEmployeeSearch] = useState('');
-  const [selectedEmployees, setSelectedEmployees] = useState<string[]>([]);
+  const [selectedEmployeesOverride, setSelectedEmployeesOverride] = useState<string[] | null>(null);
   const [empDropdownOpen, setEmpDropdownOpen] = useState(false);
   const [actDropdownOpen, setActDropdownOpen] = useState(false);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const initialEmployeeFromQuery = useMemo(() => {
+    if (!employeeIdParam) return [];
+    const fromRoster = employeesQuery.data?.find((e) => e.id === employeeIdParam)?.name;
+    if (fromRoster) return [fromRoster];
+    const fromLog = logs.find((l) => l.employeeId === employeeIdParam)?.employee?.name;
+    return fromLog ? [fromLog] : [];
+  }, [employeeIdParam, employeesQuery.data, logs]);
+
+  const selectedEmployees = selectedEmployeesOverride ?? initialEmployeeFromQuery;
+  const setSelectedEmployees = (
+    updater: string[] | ((prev: string[]) => string[]),
+  ) => {
+    setSelectedEmployeesOverride((prev) => {
+      const current = prev ?? initialEmployeeFromQuery;
+      return typeof updater === 'function' ? updater(current) : updater;
+    });
+  };
 
   const trendData = useMemo(() => buildTrendData(logs), [logs]);
 
@@ -207,7 +228,7 @@ export default function ActivityPage() {
     return result;
   }, [logs, activityFilter, selectedEmployees]);
 
-  if (logsQuery.isLoading) {
+  if (!mounted || logsQuery.isLoading) {
     return (
       <div className="px-8 py-6 w-full max-w-7xl mx-auto">
         <div className="flex items-center gap-3 text-sm" style={{ color: '#9AA0A6' }}>
@@ -251,9 +272,9 @@ export default function ActivityPage() {
               </div>
             </div>
 
-            <div className="h-56 w-full min-h-[224px]">
+            <div className="h-56 w-full min-h-[224px] min-w-0">
               {mounted ? (
-                <ResponsiveContainer width="100%" height="100%" minHeight={224}>
+                <ResponsiveContainer width="100%" height={224} minWidth={0}>
                   <AreaChart data={trendData} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
                     <defs>
                       <linearGradient id="gradTyped" x1="0" y1="0" x2="0" y2="1">
@@ -614,5 +635,22 @@ export default function ActivityPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function ActivityPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="px-8 py-6 w-full max-w-7xl mx-auto">
+          <div className="flex items-center gap-3 text-sm" style={{ color: '#9AA0A6' }}>
+            <div className="w-5 h-5 border-2 border-[#C6A85E]/30 border-t-[#C6A85E] rounded-full animate-spin" />
+            Loading activity…
+          </div>
+        </div>
+      }
+    >
+      <ActivityContent />
+    </Suspense>
   );
 }

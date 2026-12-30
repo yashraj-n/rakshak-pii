@@ -25,6 +25,7 @@ import {
 import { BackgroundBeams } from "@/components/aceternity/background-beams";
 import { SpotlightCard } from "@/components/aceternity/spotlight-card";
 import { useCurrentUser } from "@/lib/auth/hooks";
+import { useIsMounted } from "@/lib/use-is-mounted";
 import { Particles } from "@/components/21st/particles";
 import { TypingAnimation } from "@/components/21st/typing-animation";
 import { ScrollReveal } from "@/components/21st/scroll-reveal";
@@ -32,13 +33,15 @@ import { ShimmerButton } from "@/components/21st/shimmer-button";
 import { OrbitAnimation } from "@/components/21st/orbit-animation";
 import { PulseDot } from "@/components/21st/pulse-dot";
 import { BorderBeam } from "@/components/21st/border-beam";
-import { AnimatedBeamLine, AnimatedPipeline } from "@/components/21st/animated-beam-line";
+import { AnimatedPipeline } from "@/components/21st/animated-beam-line";
 import { TextGenerateEffect } from "@/components/aceternity/text-generate-effect";
 
 export default function LandingPage() {
+  const mounted = useIsMounted();
   const router = useRouter();
   const { data: user, isLoading } = useCurrentUser();
   const [heroTyped, setHeroTyped] = useState(false);
+  const authPending = mounted && isLoading;
 
   // Session Guard: Auto-redirect if already logged in
   React.useEffect(() => {
@@ -106,7 +109,7 @@ export default function LandingPage() {
             </Link>
             <ShimmerButton
               onClick={handleDashboardAccess}
-              disabled={isLoading}
+              disabled={authPending}
               className="h-9 px-5 text-sm font-semibold disabled:opacity-50 cursor-pointer rounded-lg"
               style={{ color: "#0A0A0A" }}
             >
@@ -171,7 +174,7 @@ export default function LandingPage() {
               >
                 <ShimmerButton
                   onClick={handleDashboardAccess}
-                  disabled={isLoading}
+                  disabled={authPending}
                   className="group relative w-full sm:w-auto flex h-14 items-center justify-center px-10 text-sm font-bold uppercase tracking-widest disabled:opacity-50 cursor-pointer rounded-xl"
                   style={{
                     color: "#0A0A0A",
@@ -358,7 +361,7 @@ export default function LandingPage() {
                     <br />
                     <span style={{ color: "#C6A85E" }}>await</span> engine.<span style={{ color: "#EDEDED" }}>redact</span>(userText);
                     <br />
-                    <span style={{ color: "#9AA0A6" }}>// Output: &quot;My ID is [REDACTED]&quot;</span>
+                    <span style={{ color: "#9AA0A6" }}>{"// Output: \"My ID is [REDACTED]\""}</span>
                   </code>
                 </div>
               </SpotlightCard>
@@ -591,7 +594,7 @@ export default function LandingPage() {
           <ScrollReveal delay={0.5}>
             <ShimmerButton
               onClick={handleDashboardAccess}
-              disabled={isLoading}
+              disabled={authPending}
               className="inline-flex h-14 px-10 items-center justify-center text-lg font-bold disabled:opacity-50 cursor-pointer"
               style={{
                 color: "#0A0A0A",

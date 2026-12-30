@@ -15,7 +15,6 @@ interface ShimmerButtonProps
 export function ShimmerButton({
   children,
   className,
-  background = "#E0B84C",
   ...props
 }: ShimmerButtonProps) {
   return (

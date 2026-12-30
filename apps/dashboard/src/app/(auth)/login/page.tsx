@@ -40,31 +40,28 @@ function AuthForm() {
 
   const loginMutation = useLoginMutation();
   const registerMutation = useRegisterMutation();
-  const { data: currentUser, isLoading: isAuthLoading } = useCurrentUser();
+  const { data: currentUser } = useCurrentUser();
 
   const activeMutation = mode === 'signin' ? loginMutation : registerMutation;
+  const redirecting = isRedirecting || Boolean(currentUser);
+  const isBusy = activeMutation.isPending || redirecting;
 
   useEffect(() => {
-    let interval: NodeJS.Timeout;
-    if (activeMutation.isPending || isRedirecting) {
-      interval = setInterval(() => {
-        setStatusIndex((prev) => (prev + 1) % 4);
-      }, 800);
-    } else {
-      setStatusIndex(0);
-    }
+    if (!isBusy) return;
+    const interval = setInterval(() => {
+      setStatusIndex((prev) => (prev + 1) % 4);
+    }, 800);
     return () => clearInterval(interval);
-  }, [activeMutation.isPending, isRedirecting]);
+  }, [isBusy]);
 
   // Session Guard: Auto-redirect if already logged in
   useEffect(() => {
-    if (currentUser && !isRedirecting) {
-      setIsRedirecting(true);
-      setTimeout(() => {
-        router.push('/overview');
-      }, 800);
-    }
-  }, [currentUser, router, isRedirecting]);
+    if (!redirecting) return;
+    const timer = setTimeout(() => {
+      router.push('/overview');
+    }, 800);
+    return () => clearTimeout(timer);
+  }, [redirecting, router]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -173,6 +170,24 @@ function AuthForm() {
             className="mb-6 rounded-lg border border-red-900/50 bg-red-950/20 px-4 py-3 text-xs text-red-400 overflow-hidden"
           >
             {mode === 'signin' ? 'Authentication' : 'Registration'} failure: {activeMutation.error.message}
+          </motion.div>
+        )}
+
+        {registerMutation.isSuccess && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            className="mb-6 rounded-lg border border-[#3FAF7A]/40 bg-[#3FAF7A]/10 px-4 py-3 text-xs text-[#3FAF7A] space-y-2 overflow-hidden"
+          >
+            <p>{registerMutation.data.message}</p>
+            {registerMutation.data.verifyLink && (
+              <a
+                href={registerMutation.data.verifyLink}
+                className="inline-block underline font-semibold text-[#C6A85E] hover:text-[#D4BF7A]"
+              >
+                Verify Email Now (Dev)
+              </a>
+            )}
           </motion.div>
         )}
 
@@ -372,7 +387,7 @@ function AuthForm() {
       </motion.div>
       {/* 🔐 REDIRECT OVERLAY */}
       <AnimatePresence>
-        {isRedirecting && (
+        {redirecting && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}

@@ -167,6 +167,7 @@ export function EmployeeTable({ employees, searchQuery = "" }: EmployeeTableProp
                   <Button
                     variant="ghost"
                     size="sm"
+                    nativeButton={false}
                     className="gap-1.5 hover:bg-[#1A1D24] btn-soc-node"
                     style={{ color: "#9AA0A6" }}
                     render={<Link href={`/activity?employee=${emp.id}`} />}
