@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useMemo } from 'react';
-import { ShieldCheck, Pencil, Plus, X, Globe, Loader2 } from 'lucide-react';
+import { ShieldCheck, Pencil, X, Globe, Loader2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import {

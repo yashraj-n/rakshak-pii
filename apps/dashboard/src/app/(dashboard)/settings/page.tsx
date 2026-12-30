@@ -9,6 +9,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Badge } from "@/components/ui/badge";
 import { X, Plus, Bell, Sliders, Loader2, Check } from "lucide-react";
 import { useSettingsQuery, useUpdateSettingsMutation, useTriggerManualDigestMutation } from "@/lib/settings/hooks";
+import { useIsMounted } from "@/lib/use-is-mounted";
 import type { RedactionSensitivity, DigestFrequency } from "@/lib/settings/types";
 
 /* ── Map DB values ↔ radio values ── */
@@ -29,52 +30,50 @@ import { motion } from "framer-motion";
 
 export default function SettingsPage() {
   /* ── Hydration guard ── */
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const mounted = useIsMounted();
 
   /* ── Server state ── */
   const settingsQuery = useSettingsQuery();
   const mutation = useUpdateSettingsMutation();
   const triggerMutation = useTriggerManualDigestMutation();
 
-  /* ── Local form state ── */
-  const [alertEmails, setAlertEmails] = useState<string[]>([]);
+  /* ── Local draft overrides (falls back to server data) ── */
+  const [draftEmails, setDraftEmails] = useState<string[] | null>(null);
   const [newEmail, setNewEmail] = useState("");
-  const [sensitivity, setSensitivity] = useState("medium");
-  const [digestFrequency, setDigestFrequency] = useState<DigestFrequency>("none");
+  const [draftSensitivity, setDraftSensitivity] = useState<string | null>(null);
+  const [draftDigestFrequency, setDraftDigestFrequency] = useState<DigestFrequency | null>(null);
   const [alertsSaved, setAlertsSaved] = useState(false);
   const [generalSaved, setGeneralSaved] = useState(false);
 
-  /* Seed local state once server data arrives */
-  useEffect(() => {
-    if (settingsQuery.data) {
-      setAlertEmails(settingsQuery.data.reportEmails);
-      setSensitivity(DB_TO_RADIO[settingsQuery.data.redactionSensitivity] ?? "medium");
-      setDigestFrequency(settingsQuery.data.digestFrequency ?? "none");
-    }
-  }, [settingsQuery.data]);
+  const alertEmails = draftEmails ?? settingsQuery.data?.reportEmails ?? [];
+  const sensitivity =
+    draftSensitivity ??
+    (settingsQuery.data ? (DB_TO_RADIO[settingsQuery.data.redactionSensitivity] ?? "medium") : "medium");
+  const digestFrequency = draftDigestFrequency ?? settingsQuery.data?.digestFrequency ?? "none";
+
+  const { isSuccess: isTriggerSuccess, reset: resetTrigger } = triggerMutation;
 
   /* Reset manual trigger success state after a delay */
   useEffect(() => {
-    if (triggerMutation.isSuccess) {
+    if (isTriggerSuccess) {
       const timer = setTimeout(() => {
-        triggerMutation.reset();
+        resetTrigger();
       }, 5000); // 5 seconds is standard for UI resets
       return () => clearTimeout(timer);
     }
-  }, [triggerMutation.isSuccess]);
+  }, [isTriggerSuccess, resetTrigger]);
 
   /* ── Handlers ── */
   const handleAddEmail = () => {
     const email = newEmail.trim();
     if (email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && !alertEmails.includes(email)) {
-      setAlertEmails((prev) => [...prev, email]);
+      setDraftEmails([...alertEmails, email]);
       setNewEmail("");
     }
   };
 
   const handleRemoveEmail = (email: string) => {
-    setAlertEmails((prev) => prev.filter((e) => e !== email));
+    setDraftEmails(alertEmails.filter((e) => e !== email));
   };
 
   const saveAlerts = () => {
@@ -265,7 +264,7 @@ export default function SettingsPage() {
                   </Label>
                   <select
                     value={digestFrequency}
-                    onChange={(e) => setDigestFrequency(e.target.value as DigestFrequency)}
+                    onChange={(e) => setDraftDigestFrequency(e.target.value as DigestFrequency)}
                     className="h-12 px-4 rounded-xl text-sm font-medium outline-none transition-all duration-200 cursor-pointer gold-focus-ring min-w-[200px]"
                     style={{
                       background: "#0A0A0A",
@@ -373,7 +372,7 @@ export default function SettingsPage() {
                 <div className="pt-2">
                   <RadioGroup
                     value={sensitivity}
-                    onValueChange={setSensitivity}
+                    onValueChange={setDraftSensitivity}
                     className="grid grid-cols-1 md:grid-cols-3 gap-6"
                   >
                     {[

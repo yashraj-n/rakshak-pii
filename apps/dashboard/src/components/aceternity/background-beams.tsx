@@ -1,19 +1,19 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React from "react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { useIsMounted } from "@/lib/use-is-mounted";
+
+const BEAMS = Array.from({ length: 6 }, (_, i) => ({
+  id: i,
+  delay: i * 0.8,
+  duration: 4 + ((i * 1.37) % 4),
+  x: 10 + i * 15 + ((i * 3.7) % 10),
+}));
 
 export function BackgroundBeams({ className }: { className?: string }) {
-  const [mounted, setMounted] = React.useState(false);
-  useEffect(() => setMounted(true), []);
-
-  const beams = React.useMemo(() => Array.from({ length: 6 }, (_, i) => ({
-    id: i,
-    delay: i * 0.8,
-    duration: 4 + Math.random() * 4,
-    x: 10 + (i * 15) + Math.random() * 10,
-  })), []);
+  const mounted = useIsMounted();
 
   if (!mounted) return null;
 
@@ -36,7 +36,7 @@ export function BackgroundBeams({ className }: { className?: string }) {
             <stop offset="100%" stopColor="rgba(99,102,241,0)" />
           </linearGradient>
         </defs>
-        {beams.map((beam) => (
+        {BEAMS.map((beam) => (
           <motion.line
             key={beam.id}
             x1={`${beam.x}%`}

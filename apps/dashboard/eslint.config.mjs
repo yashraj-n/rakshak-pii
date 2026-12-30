@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    "models/.venv/**",
+    "models/piiranha-v1-detect-personal-information/**",
+    "models/CodeBERTa-language-id/**",
   ]),
 ]);
 

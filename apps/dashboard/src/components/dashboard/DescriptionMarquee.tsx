@@ -7,23 +7,26 @@ interface DescriptionMarqueeProps {
 }
 
 export function DescriptionMarquee({ types, actionType }: DescriptionMarqueeProps) {
-  const [isHovered, setIsHovered] = useState(false);
   const [showMarquee, setShowMarquee] = useState(false);
   const hoverTimeout = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
-    if (isHovered) {
-      hoverTimeout.current = setTimeout(() => {
-        setShowMarquee(true);
-      }, 80);
-    } else {
-      if (hoverTimeout.current) clearTimeout(hoverTimeout.current);
-      setShowMarquee(false);
-    }
     return () => {
       if (hoverTimeout.current) clearTimeout(hoverTimeout.current);
     };
-  }, [isHovered]);
+  }, []);
+
+  const handleMouseEnter = () => {
+    if (hoverTimeout.current) clearTimeout(hoverTimeout.current);
+    hoverTimeout.current = setTimeout(() => {
+      setShowMarquee(true);
+    }, 80);
+  };
+
+  const handleMouseLeave = () => {
+    if (hoverTimeout.current) clearTimeout(hoverTimeout.current);
+    setShowMarquee(false);
+  };
 
   const source = actionType === 'type' ? 'prompt' : 'clipboard paste';
   const cleanTypes = types.map(t => t.replace(/_/g, ' '));
@@ -41,8 +44,8 @@ export function DescriptionMarquee({ types, actionType }: DescriptionMarqueeProp
   return (
     <div 
       className="relative w-full h-[20px] group cursor-pointer"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
     >
       <style>{`
         @keyframes marqueeSlowDesc {

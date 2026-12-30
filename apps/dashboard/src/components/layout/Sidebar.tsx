@@ -2,8 +2,10 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
+import { clearJwt } from "@/lib/auth/token";
 import { cn } from "@/lib/utils";
 import {
   ShieldCheck,
@@ -13,7 +15,6 @@ import {
   Settings,
   LogOut,
   ChevronLeft,
-  ChevronRight,
 } from "lucide-react";
 import { PulseDot } from "@/components/21st/pulse-dot";
 
@@ -26,7 +27,15 @@ const navItems = [
 
 export function Sidebar() {
   const pathname = usePathname();
+  const router = useRouter();
+  const queryClient = useQueryClient();
   const [collapsed, setCollapsed] = useState(false);
+
+  const handleLogout = () => {
+    clearJwt();
+    queryClient.clear();
+    router.push("/login");
+  };
 
   return (
     <>
@@ -150,7 +159,7 @@ export function Sidebar() {
         {/* Logout */}
         <div className="pt-4 border-t border-[#2A2F3A]/20">
           <motion.button
-            onClick={() => { window.location.href = '/login'; }}
+            onClick={handleLogout}
             className={cn(
               "w-full flex items-center gap-3 py-2.5 rounded-lg group transition-colors duration-200",
               collapsed ? "justify-center px-2" : "px-3",

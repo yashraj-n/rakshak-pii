@@ -3,23 +3,26 @@ import { DetectionBadge } from './DetectionBadge';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export function DetectionMarquee({ types }: { types: string[] }) {
-  const [isHovered, setIsHovered] = useState(false);
   const [showMarquee, setShowMarquee] = useState(false);
   const hoverTimeout = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
-    if (isHovered) {
-      hoverTimeout.current = setTimeout(() => {
-        setShowMarquee(true);
-      }, 80);
-    } else {
-      if (hoverTimeout.current) clearTimeout(hoverTimeout.current);
-      setShowMarquee(false);
-    }
     return () => {
       if (hoverTimeout.current) clearTimeout(hoverTimeout.current);
     };
-  }, [isHovered]);
+  }, []);
+
+  const handleMouseEnter = () => {
+    if (hoverTimeout.current) clearTimeout(hoverTimeout.current);
+    hoverTimeout.current = setTimeout(() => {
+      setShowMarquee(true);
+    }, 80);
+  };
+
+  const handleMouseLeave = () => {
+    if (hoverTimeout.current) clearTimeout(hoverTimeout.current);
+    setShowMarquee(false);
+  };
 
   const hasMore = types.length > 3;
   const staticTypes = types.slice(0, 3);
@@ -32,8 +35,8 @@ export function DetectionMarquee({ types }: { types: string[] }) {
   return (
     <div 
       className="relative w-full max-w-[220px] h-[24px] group"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
     >
       <style>{`
         @keyframes marqueeSlow {

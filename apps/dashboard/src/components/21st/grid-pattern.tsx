@@ -6,7 +6,7 @@ interface GridPatternProps extends React.SVGProps<SVGSVGElement> {
   height?: number;
   x?: number;
   y?: number;
-  strokeDasharray?: any;
+  strokeDasharray?: string | number;
   squares?: Array<[x: number, y: number]>;
 }
 

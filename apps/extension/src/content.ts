@@ -23,6 +23,7 @@ function readExtensionState(): Promise<ExtensionState> {
 let enterpriseAllowedDomains: string[] | null = null;
 let localAllowedDomains: string[] | null = null;
 let currentMode: 'local' | 'enterprise' | undefined;
+let protectionEnabled = true;
 
 function fetchAllowedDomainsFromBackground(enterpriseCode: string): Promise<string[]> {
   return new Promise((resolve) => {
@@ -59,6 +60,7 @@ function isCurrentUrlAllowed(): boolean {
   try {
     const state = await readExtensionState();
     currentMode = state.mode;
+    protectionEnabled = state.enabled !== false;
 
     if (state.mode === 'enterprise' && state.enterpriseKey) {
       const domains = await fetchAllowedDomainsFromBackground(state.enterpriseKey);
@@ -79,8 +81,24 @@ function isCurrentUrlAllowed(): boolean {
   }
 })();
 
-// Listen for storage changes to update local allowed domains in real-time
+// Listen for storage changes to update extension state and allowed domains in real-time
 chrome.storage.onChanged.addListener((changes) => {
+  if (changes.enabled) {
+    protectionEnabled = changes.enabled.newValue !== false;
+  }
+  if (changes.mode) {
+    currentMode = changes.mode.newValue as 'local' | 'enterprise' | undefined;
+  }
+  if (changes.enterpriseKey) {
+    const newKey = changes.enterpriseKey.newValue as string | undefined;
+    if (newKey) {
+      fetchAllowedDomainsFromBackground(newKey).then((domains) => {
+        enterpriseAllowedDomains = domains;
+      });
+    } else {
+      enterpriseAllowedDomains = null;
+    }
+  }
   if (changes.localAllowedDomains) {
     localAllowedDomains = (changes.localAllowedDomains.newValue as string[] | undefined) ?? [];
     console.log('[RakshaNetra] Local allowed domains updated:', localAllowedDomains);
@@ -146,6 +164,9 @@ function isIgnoredSiteUrl(url: string): boolean {
 }
 
 function shouldBypassRedaction(): boolean {
+  if (!protectionEnabled) {
+    return true;
+  }
   // Check enterprise allowed domains first
   if (isCurrentUrlAllowed()) {
     return true;

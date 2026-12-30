@@ -13,7 +13,6 @@ export type CodeDetectionResult = {
 };
 
 const MAX_INDEX_GAP = 6;
-const CODE_CONFIDENCE_THRESHOLD = 0.5;
 
 const ENTITY_SEVERITY: Record<string, SeverityLevel> = {
   PANCARD: 'HIGH',

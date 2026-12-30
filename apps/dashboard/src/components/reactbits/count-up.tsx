@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { motion, useSpring, useTransform } from "framer-motion";
 
 export function CountUp({ 

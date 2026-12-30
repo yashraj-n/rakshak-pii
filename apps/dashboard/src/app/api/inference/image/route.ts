@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { imageInferenceRequestSchema } from "@yashrajn-cipathon/common";
+import { imageInferenceRequestSchema, type InferenceResponseEntity } from "@yashrajn-cipathon/common";
 import { runTextInference } from "@/lib/inferenceEngines";
 import { boxBlurRegion } from "@/lib/imageBlur";
 import { createCanvas, loadImage } from "canvas";
@@ -41,7 +41,7 @@ export async function POST(request: NextRequest) {
       console.log(`[Image Inference] Tesseract recognized ${data.text.length} characters.`);
       
       const blurredBoxes = new Set<string>(); // Keep track to prevent double blur
-      const allEntities: any[] = [];
+      const allEntities: InferenceResponseEntity[] = [];
       
       if (data.blocks) {
         for (const block of data.blocks) {

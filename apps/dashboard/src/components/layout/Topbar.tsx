@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useCurrentUser } from '@/lib/auth/hooks';
-import { Search, Bell } from 'lucide-react';
+import { Search } from 'lucide-react';
 
 function getInitials(name: string): string {
   return name

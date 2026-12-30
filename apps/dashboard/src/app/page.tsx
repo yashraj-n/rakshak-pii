@@ -32,7 +32,7 @@ import { ShimmerButton } from "@/components/21st/shimmer-button";
 import { OrbitAnimation } from "@/components/21st/orbit-animation";
 import { PulseDot } from "@/components/21st/pulse-dot";
 import { BorderBeam } from "@/components/21st/border-beam";
-import { AnimatedBeamLine, AnimatedPipeline } from "@/components/21st/animated-beam-line";
+import { AnimatedPipeline } from "@/components/21st/animated-beam-line";
 import { TextGenerateEffect } from "@/components/aceternity/text-generate-effect";
 
 export default function LandingPage() {
@@ -358,7 +358,7 @@ export default function LandingPage() {
                     <br />
                     <span style={{ color: "#C6A85E" }}>await</span> engine.<span style={{ color: "#EDEDED" }}>redact</span>(userText);
                     <br />
-                    <span style={{ color: "#9AA0A6" }}>// Output: &quot;My ID is [REDACTED]&quot;</span>
+                    <span style={{ color: "#9AA0A6" }}>{"// Output: \"My ID is [REDACTED]\""}</span>
                   </code>
                 </div>
               </SpotlightCard>

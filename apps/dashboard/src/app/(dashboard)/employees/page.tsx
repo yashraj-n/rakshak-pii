@@ -6,10 +6,12 @@ import { EmployeeModal } from "@/components/dashboard/EmployeeModal";
 import { PolicyControlPanel } from "@/components/dashboard/PolicyControlPanel";
 import { UserPlus, Search, X } from "lucide-react";
 import { useCreateEmployeeMutation, useEmployeesQuery } from "@/lib/employee/hooks";
+import { useIsMounted } from "@/lib/use-is-mounted";
 import { ScrollReveal } from "@/components/21st/scroll-reveal";
 import { TypingAnimation } from "@/components/21st/typing-animation";
 
 export default function EmployeesPage() {
+  const mounted = useIsMounted();
   const [modalOpen, setModalOpen] = useState(false);
   const [createdEnterpriseCode, setCreatedEnterpriseCode] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState("");
@@ -97,7 +99,7 @@ export default function EmployeesPage() {
       </ScrollReveal>
 
       {/* Table */}
-      {employeesQuery.isLoading ? (
+      {!mounted || employeesQuery.isLoading ? (
         <div className="text-sm" style={{ color: "#9AA0A6" }}>Loading employees...</div>
       ) : employeesQuery.isError ? (
         <div className="text-sm" style={{ color: "#E05252" }}>{employeesQuery.error.message}</div>

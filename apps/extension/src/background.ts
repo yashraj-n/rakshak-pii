@@ -46,7 +46,8 @@ async function handleLogActivity(data: LogActivityPayload): Promise<{ success: b
 }
 /* ── Allowed Domains Cache (enterprise mode) ────────────────── */
 
-let cachedAllowedDomains: string[] | null = null;
+const ALLOWED_DOMAINS_TTL_MS = 60_000;
+let cachedAllowedDomains: { code: string; domains: string[]; fetchedAt: number } | null = null;
 let domainsFetchPromise: Promise<string[]> | null = null;
 
 async function fetchAllowedDomains(enterpriseCode: string): Promise<string[]> {
@@ -56,7 +57,7 @@ async function fetchAllowedDomains(enterpriseCode: string): Promise<string[]> {
       { params: { code: enterpriseCode } },
     );
     const domains = response.data?.allowedDomains ?? [];
-    cachedAllowedDomains = domains;
+    cachedAllowedDomains = { code: enterpriseCode, domains, fetchedAt: Date.now() };
     // Write sync timestamp for popup display
     chrome.storage.local.set({ lastPolicySyncedAt: new Date().toISOString() });
     console.log('[RakshaNetra BG] Fetched allowed domains:', domains);
@@ -68,8 +69,12 @@ async function fetchAllowedDomains(enterpriseCode: string): Promise<string[]> {
 }
 
 function getAllowedDomains(enterpriseCode: string): Promise<string[]> {
-  if (cachedAllowedDomains !== null) {
-    return Promise.resolve(cachedAllowedDomains);
+  if (
+    cachedAllowedDomains !== null &&
+    cachedAllowedDomains.code === enterpriseCode &&
+    Date.now() - cachedAllowedDomains.fetchedAt < ALLOWED_DOMAINS_TTL_MS
+  ) {
+    return Promise.resolve(cachedAllowedDomains.domains);
   }
   if (!domainsFetchPromise) {
     domainsFetchPromise = fetchAllowedDomains(enterpriseCode).then(
@@ -81,6 +86,11 @@ function getAllowedDomains(enterpriseCode: string): Promise<string[]> {
 }
 
 chrome.runtime.onMessage.addListener((message, _, sendResponse) => {
+  if (message.type === 'TOGGLE_PROTECTION') {
+    sendResponse({ success: true, enabled: message.enabled !== false });
+    return false;
+  }
+
   if (message.type === 'FETCH_ALLOWED_DOMAINS') {
     (async () => {
       try {

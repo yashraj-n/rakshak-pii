@@ -20,8 +20,8 @@ import { ScrollReveal } from '@/components/21st/scroll-reveal';
 import { PulseDot } from '@/components/21st/pulse-dot';
 import { BorderBeam } from '@/components/21st/border-beam';
 import { TypingAnimation } from '@/components/21st/typing-animation';
-import { DetectionBadge } from '@/components/dashboard/DetectionBadge';
 import { DetectionMarquee } from '@/components/dashboard/DetectionMarquee';
+import { useIsMounted } from '@/lib/use-is-mounted';
 import { AnimatePresence } from 'framer-motion';
 
 function getGreeting(): string {
@@ -188,13 +188,14 @@ const rowVariants = {
 };
 
 export default function OverviewPage() {
+  const mounted = useIsMounted();
   const { data: user } = useCurrentUser();
   const firstName = user?.fullName.split(' ')[0] ?? 'there';
   const employeesQuery = useEmployeesQuery();
   const logsQuery = useActivityLogsQuery({ limit: 100 });
   const [expandedId, setExpandedId] = React.useState<string | null>(null);
 
-  const logs = logsQuery.data ?? [];
+  const logs = useMemo(() => logsQuery.data ?? [], [logsQuery.data]);
   const kpis = useMemo(
     () => computeOverviewKpis(logs, employeesQuery.data?.length ?? 0),
     [logs, employeesQuery.data],
@@ -202,7 +203,7 @@ export default function OverviewPage() {
   const riskDist = useMemo(() => computeRiskDistribution(logs), [logs]);
   const recentLogs = useMemo(() => logs.slice(0, 5), [logs]);
 
-  const isLoading = employeesQuery.isLoading || logsQuery.isLoading;
+  const isLoading = !mounted || employeesQuery.isLoading || logsQuery.isLoading;
   const error = employeesQuery.error || logsQuery.error;
 
   return (
