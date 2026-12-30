@@ -14,6 +14,7 @@ import {
   type SortingState,
 } from '@tanstack/react-table';
 import { useEmployeesQuery, useUpdateDomainsMutation } from '@/lib/employee/hooks';
+import { useIsMounted } from '@/lib/use-is-mounted';
 import type { Employee } from '@/lib/employee/types';
 
 /* ── Edit Domains Dialog ─────────────────────────────────────────── */
@@ -181,6 +182,7 @@ function EditDomainsDialog({
 /* ── Policy Control Panel (TanStack Table) ───────────────────────── */
 
 export function PolicyControlPanel() {
+  const mounted = useIsMounted();
   const employeesQuery = useEmployeesQuery();
   const employees = employeesQuery.data ?? [];
 
@@ -320,7 +322,7 @@ export function PolicyControlPanel() {
       </div>
 
       <div className="overflow-x-auto border border-[#2A2F3A]/30 rounded-xl bg-[#0A0A0A]/30 backdrop-blur-sm relative z-10 transition-colors duration-300 hover:border-[#2A2F3A]/50">
-        {employeesQuery.isLoading ? (
+        {!mounted || employeesQuery.isLoading ? (
           <div className="flex items-center justify-center py-16 gap-3">
             <Loader2 className="w-5 h-5 text-[#C6A85E] animate-spin" />
             <span className="text-sm text-[#9AA0A6]">Loading employees...</span>
